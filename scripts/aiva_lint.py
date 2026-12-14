@@ -24,6 +24,7 @@ FOLDER_MAINTAINERS: Dict[str, Set[str]] = {
 CODE_MODULES: Tuple[str, ...] = ("Mobile", "Computer", "Robot codes")
 MAX_AGENTS_MD_LINES: int = 200
 MAX_FILE_SIZE_BYTES: int = 5 * 1024 * 1024
+GLOBAL_AGENTS_MD_LOCK_MARKER: str = "Global `AGENTS.md` Lock"
 
 CODE_EXTENSIONS: Set[str] = {
     ".py", ".js", ".jsx", ".ts", ".tsx", ".dart", ".kt", ".kts",
@@ -300,6 +301,58 @@ def check_folder_permissions(
                             message=f"User '{user}' cannot modify Design/{parts[1]}/ without maintainer approval.",
                         )
                     )
+
+
+def get_changed_paths(repo_root: Path, mode: str, diff_base: Optional[str]) -> List[str]:
+    if mode == "staged":
+        args = ["git", "diff", "--cached", "--name-only", "--diff-filter=ACMRD"]
+    elif mode == "diff" and diff_base:
+        args = ["git", "diff", "--name-only", "--diff-filter=ACMRD", f"{diff_base}...HEAD"]
+    else:
+        return []
+    rc, out, _ = run_cmd(args, repo_root)
+    if rc != 0 and mode == "diff" and diff_base:
+        rc, out, _ = run_cmd(["git", "diff", "--name-only", "--diff-filter=ACMRD", diff_base], repo_root)
+    if rc != 0:
+        return []
+    return [line.strip().lower() for line in out.splitlines() if line.strip()]
+
+
+def read_file_at_ref(repo_root: Path, ref: str, rel_path: str) -> Optional[str]:
+    rc, out, _ = run_cmd(["git", "show", f"{ref}:{rel_path}"], repo_root)
+    if rc == 0:
+        return out
+    return None
+
+
+def check_global_agents_md_lock(
+    repo_root: Path,
+    mode: str,
+    diff_base: Optional[str],
+    user: Optional[str],
+    findings: List[Finding],
+) -> None:
+    if not user or user.lower() in SUPER_ADMINS:
+        return
+    if "agents.md" not in get_changed_paths(repo_root, mode, diff_base):
+        return
+    base_ref = "HEAD" if mode == "staged" else (diff_base or "origin/main")
+    base_text = read_file_at_ref(repo_root, base_ref, "AGENTS.md")
+    if base_text is None or GLOBAL_AGENTS_MD_LOCK_MARKER not in base_text:
+        return
+    admin = sorted(SUPER_ADMINS)[0]
+    findings.append(
+        Finding(
+            code="AIVA-ACCESS-003",
+            severity="ERROR",
+            path="AGENTS.md",
+            line=None,
+            message=(
+                f"Root AGENTS.md is locked: only Super Admin '{admin}' may modify it. "
+                f"Change by '{user}' is force-rejected."
+            ),
+        )
+    )
 
 
 def strip_strings_preserve_len(line: str) -> str:
@@ -654,6 +707,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         files = get_changed_files(repo_root, mode, args.diff_base)
         check_branch_rules(branch, user, findings)
         check_folder_permissions(repo_root, files, user, approved_grants, findings)
+        check_global_agents_md_lock(repo_root, mode, args.diff_base, user, findings)
         check_source_code_rules(repo_root, files, findings)
         check_structure_and_docs(repo_root, findings)
         check_agents_md_bloat(repo_root, findings)
