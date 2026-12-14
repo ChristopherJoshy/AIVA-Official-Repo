@@ -450,6 +450,39 @@ def check_source_code_rules(repo_root: Path, files: Sequence[Path], findings: Li
                         in_block_comment = True
 
 
+def check_opencode_plugin_contract(repo_root: Path, findings: List[Finding]) -> None:
+    plugins_root = find_case_insensitive_dir(repo_root, ".opencode")
+    plugins_dir = find_case_insensitive_dir(plugins_root, "plugins") if plugins_root else None
+    if not plugins_dir:
+        return
+    define_re = re.compile(r"export\s+default\s+Plugin\.define\s*\(")
+    id_re = re.compile(r"\bid\s*:\s*['\"][^'\"]+['\"]")
+    for entry in sorted(plugins_dir.glob("*.ts")):
+        text = entry.read_text(encoding="utf-8", errors="replace")
+        rel = entry.relative_to(repo_root).as_posix()
+        legacy = text.find("@opencode-ai/plugin")
+        if legacy >= 0:
+            findings.append(
+                Finding(
+                    code="AIVA-PLUGIN-001",
+                    severity="ERROR",
+                    path=rel,
+                    line=text[:legacy].count("\n") + 1,
+                    message="V1 plugin package `@opencode-ai/plugin` cannot load in OpenCode V2. Import `@opencode/plugin`.",
+                )
+            )
+        if not define_re.search(text) or not id_re.search(text):
+            findings.append(
+                Finding(
+                    code="AIVA-PLUGIN-002",
+                    severity="ERROR",
+                    path=rel,
+                    line=None,
+                    message="OpenCode V2 plugins must default-export `Plugin.define({ id, setup })`.",
+                )
+            )
+
+
 def check_structure_and_docs(repo_root: Path, findings: List[Finding]) -> None:
     if not find_case_insensitive_file(repo_root, "AGENTS.md"):
         findings.append(
@@ -700,6 +733,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         check_structure_and_docs(repo_root, findings)
         check_agents_md_bloat(repo_root, findings)
         check_gitignore_and_secrets(repo_root, [], findings)
+        check_opencode_plugin_contract(repo_root, findings)
     else:
         user, _ = detect_github_user(repo_root, args.user)
         branch = detect_git_branch(repo_root, args.branch)
@@ -712,6 +746,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         check_structure_and_docs(repo_root, findings)
         check_agents_md_bloat(repo_root, findings)
         check_gitignore_and_secrets(repo_root, files, findings)
+        check_opencode_plugin_contract(repo_root, findings)
 
     errors = [f for f in findings if f.severity == "ERROR"]
     warnings = [f for f in findings if f.severity == "WARNING"]
