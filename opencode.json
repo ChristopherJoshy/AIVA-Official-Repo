@@ -1,0 +1,19 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "instructions": [
+    "AGENTS.md"
+  ],
+  "permission": {
+    "bash": {
+      "git push origin main*": "deny",
+      "git push origin master*": "deny",
+      "git push --force*": "deny",
+      "git push -f*": "deny",
+      "git reset --hard*": "ask",
+      "rm -rf *": "ask"
+    },
+    "skill": {
+      "*": "allow"
+    }
+  }
+}

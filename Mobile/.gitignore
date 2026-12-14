@@ -1,0 +1,8 @@
+# Mobile stack ignores
+.dart_tool/
+.flutter-plugins*
+android/.gradle/
+ios/Pods/
+*.apk
+*.ipa
+.expo/

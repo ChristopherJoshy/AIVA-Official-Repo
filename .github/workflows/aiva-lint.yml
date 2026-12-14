@@ -1,0 +1,21 @@
+name: AIVA Lint Engine
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  aiva-lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run AIVA Lint Engine
+        run: |
+          python3 scripts/aiva_lint.py \
+            --diff-base origin/main \
+            --user "${{ github.actor }}" \
+            --branch "${{ github.head_ref }}" \
+            --strict
