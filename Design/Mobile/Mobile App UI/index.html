@@ -1,0 +1,1277 @@
+<!doctype html>
+<!--
+  Open Design · OD Next handheld shell — platform-neutral phone (restrained camera dot and symmetric side keys — use when the brief names no platform).
+  Presentation shell for a phone-app prototype: keep the handset markup and
+  CSS, put the product inside the APP CONTENT slot (`.phone-content`). The
+  shell sets no typography, palette, spacing, or navigation for the app.
+  Derived from the Open Design mobile-app template (Apache-2.0).
+-->
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AIVA · Device pairing</title>
+  <style>
+/* OD-LAYOUT-PRIMITIVES v1 — structure only: display, flex/grid, overflow, wrapping, ratio, geometry.
+   Put this @layer first; product CSS outside the layer wins ordinary layout rules.
+   Native hidden and closed-dialog states take precedence over component display rules. */
+@layer od-layout {
+  [hidden]:not([hidden="until-found" i]) { display: none !important; }
+  dialog:not([open]) { display: none !important; }
+
+  :where(.od-stack,.od-row,.od-row-top,.od-cluster,.od-grid,.od-field,.od-stat,.od-cell,.od-tile) > :where(*) { min-width: 0; }
+
+  /* containers */
+  .od-stack   { display: flex; flex-direction: column; gap: var(--od-gap, 8px); }
+  .od-row     { display: flex; align-items: center; gap: var(--od-gap, 8px); }
+  .od-row-top { display: flex; align-items: flex-start; gap: var(--od-gap, 8px); }
+  .od-cluster { display: flex; flex-wrap: wrap; align-items: center; gap: var(--od-gap, 8px); }
+  .od-fill    { flex: 1 1 0; min-width: 0; }
+  .od-fixed   { flex: none; }
+  .od-grid    { display: grid; gap: var(--od-gap, 12px); grid-template-columns: repeat(var(--od-cols, 3), minmax(0, 1fr)); }
+
+  /* stacked information: each piece is its own line — never sibling inline spans */
+  .od-stat, .od-field, .od-cell { display: grid; gap: var(--od-gap, 2px); }
+  :where(.od-stat,.od-field,.od-cell) > :where(*) { display: block; }
+  .od-tile { display: grid; grid-template-rows: auto 1fr; }
+  :where(.od-tile) > :where(*) { display: block; }
+
+  /* media keeps its intrinsic ratio by default; never a distorted or cropped
+     cover by accident. height:auto lets the ratio win over an <img height="…">
+     attribute. Cropping to a uniform box is an explicit opt-in: set --od-ratio
+     AND add .od-media-cover together (per the core rule, only where a crop is
+     deliberate — tile thumbs, decorative fills — never on full-frame content). */
+  .od-media { display: block; width: 100%; height: auto; aspect-ratio: var(--od-ratio, auto); }
+  .od-media-cover { object-fit: cover; }
+
+  /* functional inline SVG icons opt into bounded geometry; content SVGs keep their own */
+  .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
+
+  /* data text only — authored copy is rewritten to its budget instead */
+  .od-truncate { display: block; max-width: 100%; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .od-clamp-2, .od-clamp-3 { display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+  .od-clamp-2 { -webkit-line-clamp: 2; }
+  .od-clamp-3 { -webkit-line-clamp: 3; }
+  .od-lines-2 { min-height: calc(2 * 1.4em); }   /* block-level reservation for a shared baseline */
+  .od-nowrap  { white-space: nowrap; }           /* 数字+单位 · 价格+起 · 日期+星期 */
+  .od-keep    { word-break: keep-all; overflow-wrap: anywhere; } /* CJK labels break at spaces / <wbr> first */
+
+  /* screen skeleton (optional): bars take their own space, the middle scrolls — no padding guessed for chrome */
+  .od-screen { display: grid; grid-template-rows: auto minmax(0, 1fr) auto; height: 100%; }
+  .od-scroll { overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+
+  /* horizontal rail: the next item peeks at the edge; trailing room survives overflow */
+  .od-rail { display: flex; gap: var(--od-gap, 8px); overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none;
+             padding-inline: var(--od-rail-pad, 16px); scroll-padding-inline: var(--od-rail-pad, 16px); }
+  .od-rail::-webkit-scrollbar { display: none; }
+  :where(.od-rail) > :where(*) { flex: none; scroll-snap-align: start; }
+  :where(.od-rail) > :where(:last-child) { margin-inline-end: var(--od-rail-pad, 16px); }
+
+  .od-spacer { flex: none; visibility: hidden; pointer-events: none; }
+  .od-touch  { min-width: 44px; min-height: 44px; }
+}
+:root [hidden]:where(:not([hidden="until-found" i])) { display: none; }
+/* /OD-LAYOUT-PRIMITIVES v1 */
+
+    /* Native hidden remains authoritative over component flex/grid styles. */
+    [hidden]:not([hidden="until-found" i]) { display: none !important; }
+
+    :root {
+      --phone-screen-width: 390px;
+      --phone-screen-height: 844px;
+      --phone-bezel: 10px;
+      --phone-outer-radius: 52px;
+      --phone-screen-radius: 42px;
+      --phone-safe-top: 50px;
+      --phone-safe-bottom: 29px;
+      --phone-system-fg: #17181a;
+      --phone-screen-bg: #f8f8f9;
+      --phone-stage-bg: #eaebee;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; min-height: 100%; }
+    body {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 32px;
+      background:
+        radial-gradient(circle at 50% 15%, rgba(255,255,255,.94), transparent 35%),
+        var(--phone-stage-bg, #eaebee);
+      color: #191a1d;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .phone-frame {
+      position: relative;
+      width: calc(var(--phone-screen-width, 390px) + var(--phone-bezel, 10px) * 2);
+      height: calc(var(--phone-screen-height, 844px) + var(--phone-bezel, 10px) * 2);
+      padding: var(--phone-bezel, 10px);
+      border-radius: var(--phone-outer-radius, 52px);
+      background:
+        linear-gradient(145deg, rgba(255,255,255,.2), transparent 17%),
+        linear-gradient(160deg, #3f4146 0%, #202227 48%, #0b0c0f 100%);
+      box-shadow:
+        inset 0 0 0 1px rgba(255,255,255,.13),
+        inset 0 0 0 2px rgba(0,0,0,.85),
+        0 32px 68px -20px rgba(10,12,16,.52),
+        0 10px 24px -10px rgba(10,12,16,.32);
+      isolation: isolate;
+    }
+
+    .phone-frame::before,
+    .phone-frame::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      top: 96px;
+      bottom: 96px;
+      width: 2px;
+      background: linear-gradient(to bottom, transparent, rgba(255,255,255,.13) 16%, transparent 30%, transparent 72%, rgba(255,255,255,.07) 88%, transparent);
+    }
+    .phone-frame::before { left: 0; }
+    .phone-frame::after { right: 0; }
+
+    .hardware-button {
+      position: absolute;
+      width: 4px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, #08090b, #2a2d33 60%, #08090b);
+      box-shadow: inset 0 1px rgba(255,255,255,.08);
+    }
+    .hardware-button.volume { left: -3px; top: 222px; height: 86px; }
+    .hardware-button.power { right: -3px; top: 270px; height: 82px; }
+
+    .phone-screen {
+      position: relative;
+      width: var(--phone-screen-width, 390px);
+      height: var(--phone-screen-height, 844px);
+      overflow: hidden;
+      border-radius: var(--phone-screen-radius, 42px);
+      background: var(--phone-screen-bg, #f8f8f9);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.05);
+    }
+
+    .phone-content {
+      position: absolute;
+      inset: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-top: var(--phone-safe-top, 50px);
+      padding-bottom: var(--phone-safe-bottom, 29px);
+      background: var(--phone-screen-bg, #f8f8f9);
+    }
+    .phone-content::-webkit-scrollbar { display: none; }
+
+    .camera-dot {
+      position: absolute;
+      z-index: 20;
+      top: 13px;
+      left: 50%;
+      width: 10px;
+      height: 10px;
+      transform: translateX(-50%);
+      border-radius: 50%;
+      background: radial-gradient(circle at 38% 35%, #344154 0 12%, #0a0c10 34%, #000 76%);
+      box-shadow: 0 0 0 1px rgba(255,255,255,.06);
+      pointer-events: none;
+    }
+
+    .status-bar {
+      position: absolute;
+      z-index: 15;
+      inset: 0 0 auto;
+      height: var(--phone-safe-top, 50px);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 56px minmax(0, 1fr);
+      align-items: start;
+      padding: 14px 20px 0;
+      color: var(--phone-system-fg, #17181a);
+      opacity: .8;
+      pointer-events: none;
+    }
+    .status-time {
+      justify-self: start;
+      display: flex;
+      align-items: center;
+      height: 15px;
+      font-size: 14px;
+      font-weight: 560;
+      line-height: 1;
+      letter-spacing: .01em;
+    }
+    .status-cutout-zone { width: 56px; }
+    .status-icons {
+      justify-self: end;
+      display: inline-flex;
+      align-items: center;
+      height: 15px;
+      gap: 6px;
+    }
+    .status-icons svg {
+      display: block;
+      flex: none;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 1.35;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .status-icons .connectivity { width: 15px; height: 12px; }
+    .status-icons .wifi { width: 15px; height: 12px; }
+    .status-icons .battery { width: 19px; height: 11px; }
+
+    .gesture-indicator {
+      position: absolute;
+      z-index: 20;
+      left: 50%;
+      bottom: 8px;
+      width: 96px;
+      height: 4px;
+      transform: translateX(-50%);
+      border-radius: 99px;
+      background: var(--phone-system-fg, #17181a);
+      opacity: .86;
+      pointer-events: none;
+    }
+
+    /* Preview-only content. Replace it without inheriting the style. */
+    .sample-app { min-height: 100%; padding: 18px 20px 34px; background: #f8f8f9; }
+    .sample-app .eyebrow { margin: 0 0 6px; color: #6b6e75; font-size: 12px; font-weight: 650; letter-spacing: .08em; text-transform: uppercase; }
+    .sample-app h1 { margin: 0; font-size: 29px; line-height: 1.14; letter-spacing: -.025em; }
+    .sample-app p { margin: 10px 0 25px; color: #666a72; line-height: 1.5; }
+    .sample-card { padding: 18px; border: 1px solid #e2e3e6; border-radius: 18px; background: #fff; box-shadow: 0 7px 20px rgba(20,22,28,.05); }
+    .sample-card + .sample-card { margin-top: 12px; }
+
+    /* Presentation scaling: keep the whole handset visible on short viewports. */
+    @media (max-height: 927px) { .phone-frame { zoom: 0.9; } }
+    @media (max-height: 840px) { .phone-frame { zoom: 0.82; } }
+    @media (max-height: 771px) { .phone-frame { zoom: 0.74; } }
+    @media (max-height: 702px) { .phone-frame { zoom: 0.66; } }
+    /* Narrow viewports: the handset chrome collapses and the screen fills the
+       viewport, so the app behaves like a real phone page instead of
+       scrolling sideways. */
+    @media (max-width: 480px) {
+      body { padding: 0; display: block; }
+      .phone-frame { width: 100%; height: 100dvh; padding: 0; border-radius: 0; background: none; box-shadow: none; zoom: 1; }
+      .phone-frame::before, .phone-frame::after, .hardware-button { display: none; }
+      .phone-screen { width: 100%; height: 100%; border-radius: 0; }
+    }
+
+    :root {
+      --page: #f7f9f9;
+      --surface: #ffffff;
+      --ink: #172a29;
+      --muted: #495d5b;
+      --line: #dce6e3;
+      --accent: #15554b;
+      --accent-hover: #0e443c;
+      --signal-field: #e7f2ee;
+      --signal-line: #a2c5b9;
+      --focus: #26695e;
+      --radius: 16px;
+      --space: 8px;
+      --gutter: 24px;
+      --ease: 180ms ease-out;
+      --type-display: 'Avenir Next', 'Trebuchet MS', system-ui, sans-serif;
+      --type-body: system-ui, sans-serif;
+    }
+
+    .phone-content { background: var(--page); color: var(--ink); }
+    .pairing { padding: calc(var(--space) * 2) var(--gutter) var(--gutter); font: 1rem/1.5 var(--type-body); }
+    .pairing h1, .pairing h2, .pairing p, .pairing dl { margin: 0; }
+    .pairing button { font: inherit; color: inherit; cursor: pointer; }
+    .pairing button:focus-visible, .pairing h1:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
+    .pairing .od-icon { --od-icon-size: 20px; fill: none; stroke: currentColor; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
+    .icon-library { position: absolute; width: 0; height: 0; pointer-events: none; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+    .app-bar { justify-content: space-between; min-height: 44px; margin-bottom: calc(var(--space) * 3); }
+    .brand { letter-spacing: .12em; font-size: .875rem; font-weight: 790; }
+    .brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--surface); }
+    .brand-icon .od-icon { --od-icon-size: 19px; }
+    .screen-title { font: 700 clamp(1.875rem, 7vw, 2.5rem)/1.08 var(--type-display); letter-spacing: -.045em; text-wrap: balance; }
+
+    .signal-panel {
+      display: grid;
+      justify-items: center;
+      gap: var(--space);
+      padding: calc(var(--space) * 2);
+      margin-block: calc(var(--space) * 2) calc(var(--space) * 3);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + var(--space));
+      background: var(--signal-field);
+      color: var(--accent);
+    }
+    .pairing .robot-panel { position: relative; width: 100%; margin-block: 0 calc(var(--space) * 2); color: var(--accent); isolation: isolate; }
+    .robot-image { max-inline-size: 272px; mix-blend-mode: multiply; }
+    .robot-panel .robot-entry-icon { position: absolute; inset: 12px 12px auto auto; }
+    .discovery-intro { --od-gap: 4px; margin-bottom: calc(var(--space) * 2); }
+    .scan-caption { color: var(--muted); font-size: .875rem; font-weight: 550; }
+
+    .device-heading { justify-content: space-between; gap: var(--space); margin-bottom: var(--space); }
+    .section-title { font: 700 1.1875rem/1.25 var(--type-display); letter-spacing: -.025em; }
+    .icon-button {
+      display: inline-grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      flex: none;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--accent);
+      transition: background var(--ease), border-color var(--ease);
+    }
+    .pairing .icon-button { color: var(--accent); }
+    .pairing .icon-button[aria-disabled='true'] { cursor: progress; background: var(--signal-field); }
+    .icon-button[aria-disabled='true'] .od-icon { animation: spin 1s linear infinite; }
+    @keyframes spin { to { transform: rotate(1turn); } }
+
+    .device-list { margin: 0; padding: 0; list-style: none; }
+    .device-row {
+      --od-gap: 12px;
+      width: 100%;
+      min-height: 70px;
+      padding: var(--space) 12px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      transition: background var(--ease), border-color var(--ease);
+    }
+    .device-icon { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border-radius: 12px; background: var(--signal-field); color: var(--accent); }
+    .device-name { font-weight: 670; line-height: 1.3; }
+    .device-connection { color: var(--muted); font-size: .875rem; line-height: 1.4; }
+    .device-affordance { color: var(--accent); }
+    .paired-section { margin-top: calc(var(--space) * 3); }
+    .paired-section .section-title { margin-bottom: calc(var(--space) * 2); }
+    .pairing .empty-state { padding: 12px 0; color: var(--muted); }
+
+    .detail-art { display: grid; place-items: center; min-height: 168px; }
+    .detail-art .od-icon { --od-icon-size: 44px; }
+    .detail-node { display: grid; place-items: center; width: 88px; height: 88px; border-radius: 24px; background: var(--accent); color: var(--surface); }
+    .detail-intro { margin-bottom: calc(var(--space) * 2); }
+    .detail-intro .screen-title { overflow-wrap: anywhere; }
+    .detail-fields { padding-inline: calc(var(--space) * 2); border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+    .detail-field { justify-content: space-between; gap: var(--space); min-height: 56px; padding-block: var(--space); }
+    .detail-field + .detail-field { border-top: 1px solid var(--line); }
+    .detail-field dt { --od-gap: 10px; color: var(--muted); }
+    .detail-field dt .od-icon { --od-icon-size: 18px; color: var(--accent); }
+    .detail-field dd { margin: 0; text-align: right; overflow-wrap: anywhere; font-weight: 620; }
+    .detail-field dd[data-paired='true'] { color: var(--accent); }
+    .pairing .pair-button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space);
+      width: 100%;
+      min-height: 52px;
+      margin-top: calc(var(--space) * 3);
+      padding: 12px 16px;
+      border: 1px solid var(--accent);
+      border-radius: var(--radius);
+      background: var(--accent);
+      color: var(--surface);
+      font-weight: 720;
+      transition: background var(--ease), border-color var(--ease);
+    }
+    .phone-screen:has(.verification-dialog[open])::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+      background: rgb(23 42 41 / 42%);
+      pointer-events: none;
+    }
+    .verification-dialog {
+      inline-size: min(320px, calc(100% - 32px));
+      max-block-size: calc(100dvh - 48px);
+      padding: var(--gutter);
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + var(--space));
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 16px 40px rgb(23 42 41 / 20%);
+    }
+    .verification-dialog::backdrop { background: transparent; }
+    .verification-content { --od-gap: 12px; }
+    .verification-heading .od-icon { color: var(--accent); }
+    .pairing .verification-hint { color: var(--muted); }
+    .verification-code {
+      padding: 12px var(--space);
+      border-radius: 12px;
+      background: var(--signal-field);
+      color: var(--accent);
+      text-align: center;
+      font: 700 clamp(1.375rem, 7vw, 2rem)/1.25 ui-monospace, monospace;
+      font-variant-numeric: tabular-nums;
+    }
+    .verification-actions { flex-wrap: wrap; margin-top: calc(var(--space) / 2); }
+    .pairing .verification-actions .pair-button { flex: 1; width: auto; margin: 0; white-space: nowrap; }
+    .pairing .verification-cancel {
+      display: block;
+      min-height: 52px;
+      padding: var(--space) 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      color: var(--ink);
+      font-weight: 650;
+    }
+    .pairing:has(.home-screen:not([hidden])) { height: 100%; padding: 0; }
+    .home-screen { grid-template-rows: minmax(0, 1fr) auto; }
+    .home-scroll { padding: calc(var(--space) * 2) var(--gutter) var(--gutter); }
+    .home-header { justify-content: space-between; margin-bottom: 12px; }
+    .home-title { font: 700 clamp(1.5rem, 6vw, 2rem)/1.15 var(--type-display); letter-spacing: -.035em; }
+    .home-battery {
+      padding: 4px var(--space);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--accent);
+      font-weight: 680;
+      font-variant-numeric: tabular-nums;
+    }
+    .home-battery .od-icon { --od-icon-size: 18px; }
+    .home-status {
+      min-height: 40px;
+      justify-content: space-between;
+      padding: var(--space) 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: var(--signal-field);
+      color: var(--accent);
+      font-weight: 680;
+    }
+    .home-status .od-icon { --od-icon-size: 16px; }
+    .robot-viewer {
+      margin: 12px 0 calc(var(--space) * 3);
+      border: 1px solid var(--line);
+      border-radius: calc(var(--radius) + var(--space));
+      background: var(--signal-field);
+      color: var(--muted);
+    }
+    .model-stage {
+      position: relative;
+      isolation: isolate;
+      display: grid;
+      place-items: center;
+      aspect-ratio: 16 / 10;
+      border-radius: inherit;
+      background:
+        radial-gradient(ellipse at 50% 72%, transparent 30%, var(--line) 30.5% 31%, transparent 31.5% 43%, var(--line) 43.5% 44%, transparent 44.5%),
+        var(--signal-field);
+    }
+    .model-stage .robot-image { width: 72%; }
+    .robot-canvas {
+      position: absolute;
+      inset: 0;
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: inherit;
+      touch-action: pan-y;
+      cursor: grab;
+    }
+    .robot-canvas:active { cursor: grabbing; }
+    .robot-canvas:focus-visible { outline: 2px solid var(--focus); outline-offset: -3px; }
+    .model-hint { justify-content: center; padding: 0 var(--space) var(--space); font-size: .875rem; }
+    .model-hint .od-icon { --od-icon-size: 16px; }
+    .home-devices .section-title { margin-bottom: 12px; }
+    .home-device {
+      --od-gap: 12px;
+      min-height: 56px;
+      padding: var(--space) 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+    }
+    .home-device .device-icon { width: 36px; height: 36px; }
+    .home-device .device-name { overflow-wrap: anywhere; }
+    .home-device .device-affordance { --od-icon-size: 18px; }
+    .home-nav {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space);
+      padding: var(--space) var(--gutter);
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+    }
+    .pairing .home-nav-button {
+      position: relative;
+      display: grid;
+      place-items: center;
+      min-height: 48px;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--accent);
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+    .pairing .home-nav-button[aria-pressed='true'] { background: var(--signal-field); border-color: var(--signal-line); }
+    .home-nav-label {
+      position: absolute;
+      bottom: calc(100% + var(--space));
+      left: 50%;
+      z-index: 2;
+      display: none;
+      translate: -50% 0;
+      padding: 4px var(--space);
+      border-radius: var(--space);
+      background: var(--ink);
+      color: var(--surface);
+      font-size: .875rem;
+      font-weight: 650;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .home-nav-button:focus-visible .home-nav-label, .home-nav-button[data-show-label] .home-nav-label { display: block; }
+    .other-nav-slot { position: relative; }
+    .other-nav-slot > .home-nav-button { width: 100%; }
+    .pairing .home-nav-button[aria-expanded='true'] { background: var(--signal-field); border-color: var(--signal-line); }
+    .pairing .home-nav-button[aria-expanded='true'] .home-nav-label { display: none; }
+    .other-menu {
+      position: absolute;
+      z-index: 3;
+      inset-inline-end: 0;
+      bottom: calc(100% + var(--space));
+      display: grid;
+      width: min(208px, 65vw);
+      gap: 4px;
+      margin: 0;
+      padding: var(--space);
+      list-style: none;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: 0 8px 24px rgb(23 42 41 / 18%);
+    }
+    .pairing .other-option {
+      justify-content: space-between;
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space);
+      border: 0;
+      border-radius: var(--space);
+      background: var(--surface);
+      text-align: start;
+      font-weight: 600;
+    }
+    .other-option .od-icon { --od-icon-size: 16px; color: var(--accent); }
+    .pairing .other-option:focus-visible { background: var(--signal-field); outline-offset: -2px; }
+    .home-placeholder { margin-block: calc(var(--space) * 3) 0; text-align: center; }
+    .home-placeholder .od-icon { --od-icon-size: 28px; }
+    @media (hover: hover) {
+      .device-row:hover, .icon-button:not([aria-disabled='true']):hover, .pairing .verification-cancel:hover { background: var(--signal-field); border-color: var(--signal-line); }
+      .pairing .pair-button:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+      .pairing .robot-panel:hover, .pairing .home-nav-button:hover { border-color: var(--signal-line); }
+      .home-nav-button:hover .home-nav-label { display: block; }
+      .pairing .other-option:hover { background: var(--signal-field); }
+    }
+    @media (max-width: 360px) { .pairing { --gutter: 16px; } }
+    @media (prefers-reduced-motion: reduce) {
+      .pairing button { transition: none; }
+      .icon-button[aria-disabled='true'] .od-icon { animation: none; }
+    }
+  </style>
+  <link rel="stylesheet" href="assets/workflow.css" />
+  <link rel="stylesheet" href="assets/workflow-aiva.css" />
+</head>
+<body>
+  <div class="phone-frame" data-phone-shell data-platform="neutral">
+    <span class="hardware-button volume" aria-hidden="true"></span>
+    <span class="hardware-button power" aria-hidden="true"></span>
+
+    <section class="phone-screen" data-phone-screen>
+      <main class="phone-content" data-phone-content>
+        <!-- APP CONTENT START -->
+        <div class="pairing">
+          <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
+            <symbol id="icon-hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/></symbol>
+            <symbol id="icon-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.5h2"/></symbol>
+            <symbol id="icon-laptop" viewBox="0 0 24 24"><path d="M4.5 16V7.5A1.5 1.5 0 0 1 6 6h12a1.5 1.5 0 0 1 1.5 1.5V16M3 16h18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+            <symbol id="icon-sensor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
+            <symbol id="icon-refresh" viewBox="0 0 24 24"><path d="M19.5 11A7.5 7.5 0 1 0 18 17m1.5-11v5h-5"/></symbol>
+            <symbol id="icon-chevron" viewBox="0 0 24 24"><path d="m10 6 6 6-6 6"/></symbol>
+            <symbol id="icon-back" viewBox="0 0 24 24"><path d="M20 12H5m6-6-6 6 6 6"/></symbol>
+            <symbol id="icon-wifi" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 18 0M6 12a9.3 9.3 0 0 1 12 0m-9 3a4.7 4.7 0 0 1 6 0m-3 3h.01"/></symbol>
+            <symbol id="icon-code" viewBox="0 0 24 24"><path d="M10 4 8 20m8-16-2 16M5 9h14M4 15h14"/></symbol>
+            <symbol id="icon-link" viewBox="0 0 24 24"><path d="m10 13 4-4m-5 7-1.3 1.3a3.5 3.5 0 0 1-5-5L6 9m9-1 1.3-1.3a3.5 3.5 0 0 1 5 5L18 15"/></symbol>
+            <symbol id="icon-check" viewBox="0 0 24 24"><path d="m5 12 4.5 4.5L19 7"/></symbol>
+            <symbol id="icon-battery" viewBox="0 0 24 24"><rect x="2.5" y="7" width="16" height="10" rx="2"/><path d="M21.5 10v4M6 10v4m3-4v4m3-4v4m3-4v4"/></symbol>
+            <symbol id="icon-chat" viewBox="0 0 24 24"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H4l1.5-3.1A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8.5 11.5h7m-7 3h4"/></symbol>
+            <symbol id="icon-permissions" viewBox="0 0 24 24"><path d="M12 21c4.4-2 7-4.8 7-9V6l-7-3-7 3v6c0 4.2 2.6 7 7 9Z"/><path d="m9 12 2 2 4-4"/></symbol>
+            <symbol id="icon-other" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></symbol>
+            <symbol id="icon-workflow" viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="5" rx="1.25"/><rect x="3" y="16" width="6" height="5" rx="1.25"/><rect x="15" y="16" width="6" height="5" rx="1.25"/><path d="M12 8v4m-6 4v-4h12v4"/></symbol>
+            <symbol id="icon-my-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7m-2-1.5V20H5V8.5M10 20v-6h4v6"/></symbol>
+            <symbol id="icon-career" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2M3 12h18m-9-1v3"/></symbol>
+            <symbol id="icon-notifications" viewBox="0 0 24 24"><path d="M5 17h14l-2-3V9a5 5 0 0 0-10 0v5l-2 3Zm5 3a2.2 2.2 0 0 0 4 0"/></symbol>
+            <symbol id="icon-calendar" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4m8-4v4m-8 8h3m3 0h2"/></symbol>
+            <symbol id="icon-attention" viewBox="0 0 24 24"><path d="M10.3 5.5 3 18a1.5 1.5 0 0 0 1.3 2.2h15.4A1.5 1.5 0 0 0 21 18L13.7 5.5a2 2 0 0 0-3.4 0ZM12 10v4m0 3h.01"/></symbol>
+            <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="5.5"/><path d="m15 15 4.5 4.5"/></symbol>
+            <symbol id="icon-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+            <symbol id="icon-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+            <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 3c1.1 5.2 3.8 7.9 9 9-5.2 1.1-7.9 3.8-9 9-1.1-5.2-3.8-7.9-9-9 5.2-1.1 7.9-3.8 9-9ZM19 3v4m-2-2h4"/></symbol>
+            <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6"/></symbol>
+            <symbol id="icon-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 12h12M4 18h8m5-3 3 3-3 3"/></symbol>
+            <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="var(--surface)"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><circle cx="10" cy="17" r="2" fill="var(--surface)"/></symbol>
+            <symbol id="icon-light" viewBox="0 0 24 24"><path d="M8 16a5.5 5.5 0 1 1 8 0l-1 1H9l-1-1Zm1 3h6m-5 2h4"/></symbol>
+            <symbol id="icon-washer" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M8 5.5h.01M11 5.5h.01"/><circle cx="12" cy="14" r="3.5"/></symbol>
+            <symbol id="icon-vacuum" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5 15h14m-8-5h2m-1-1v2"/></symbol>
+            <symbol id="icon-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8m-4-3v3"/></symbol>
+          </svg>
+
+          <section id="discovery" aria-labelledby="pairing-title">
+            <header class="app-bar od-row">
+              <div class="brand od-row">
+                <span class="brand-icon" aria-hidden="true"><svg class="od-icon"><use href="#icon-hub"/></svg></span>
+                <span>AIVA</span>
+              </div>
+            </header>
+            <button class="signal-panel robot-panel" id="open-home" type="button" aria-label="Open AIVA home">
+              <img class="od-media robot-image" src="assets/aiva-quadruped.webp" width="800" height="640" alt="The AIVA prototype with four articulated legs" />
+              <svg class="od-icon robot-entry-icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
+            </button>
+            <div class="discovery-intro od-stack">
+              <h1 class="screen-title" id="pairing-title" tabindex="-1">Pair a device</h1>
+              <p class="scan-caption" id="scan-label">Local discovery</p>
+            </div>
+
+            <section aria-labelledby="available-title">
+              <header class="device-heading od-row">
+                <h2 class="section-title" id="available-title">Available devices</h2>
+                <button id="scan-button" class="icon-button" type="button" aria-label="Scan for devices" aria-disabled="false" title="Scan for devices">
+                  <svg class="od-icon" aria-hidden="true"><use href="#icon-refresh"/></svg>
+                </button>
+              </header>
+              <ul class="device-list od-stack" id="available-devices"></ul>
+              <p class="empty-state" id="empty-state" hidden>All available devices are paired.</p>
+            </section>
+
+            <section class="paired-section" id="paired-section" aria-labelledby="paired-title" hidden>
+              <h2 class="section-title" id="paired-title">Paired devices</h2>
+              <ul class="device-list od-stack" id="paired-devices"></ul>
+            </section>
+          </section>
+
+          <section class="home-screen od-screen" id="home" aria-label="AIVA home" hidden>
+            <div class="home-scroll od-scroll" id="home-scroll">
+              <div id="home-dashboard">
+                <header class="home-header od-row">
+                  <button class="icon-button" id="close-home" type="button" aria-label="Back to pairing" title="Back to pairing">
+                    <svg class="od-icon" aria-hidden="true"><use href="#icon-back"/></svg>
+                  </button>
+                  <h1 class="home-title" id="home-title" tabindex="-1">AIVA</h1>
+                  <div class="home-battery od-row">
+                    <svg class="od-icon" aria-hidden="true"><use href="#icon-battery"/></svg>
+                    <span class="sr-only">Robot battery</span>
+                    <span class="od-nowrap">100%</span>
+                  </div>
+                </header>
+                <div class="home-status od-row">
+                  <span class="od-row"><svg class="od-icon" aria-hidden="true"><use href="#icon-check"/></svg>Connected</span>
+                </div>
+
+                <figure class="robot-viewer">
+                  <div class="model-stage">
+                    <img class="od-media robot-image" id="model-fallback" src="assets/aiva-quadruped.webp" width="800" height="640" alt="The AIVA prototype with four articulated legs" />
+                    <canvas class="robot-canvas" id="robot-canvas" role="img" tabindex="0" aria-label="3D model of the four-legged AIVA robot. Use the arrow keys to rotate." hidden></canvas>
+                  </div>
+                  <figcaption class="model-hint od-row" id="model-hint" hidden>
+                    <svg class="od-icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Drag to rotate
+                  </figcaption>
+                </figure>
+
+                <section class="home-devices" aria-labelledby="connected-title">
+                  <h2 class="section-title" id="connected-title">Connected devices</h2>
+                  <ul class="device-list od-stack" id="connected-devices"></ul>
+                </section>
+              </div>
+
+              <section id="home-section" aria-labelledby="home-section-title" hidden>
+                <header class="home-header od-row">
+                  <button class="icon-button" id="close-home-section" type="button" aria-label="Back to AIVA home" title="Back to AIVA home">
+                    <svg class="od-icon" aria-hidden="true"><use href="#icon-back"/></svg>
+                  </button>
+                  <h1 class="home-title od-fill" id="home-section-title" tabindex="-1"></h1>
+                </header>
+                <div class="signal-panel home-placeholder" id="home-placeholder">
+                  <svg class="od-icon" aria-hidden="true"><use id="home-section-icon" href="#icon-other"/></svg>
+                  <p>Coming soon</p>
+                </div>
+                <div class="workflow" id="workflow" hidden>
+                  <div id="wf-core">
+                  <section class="wf-today" aria-labelledby="wf-today-title">
+                    <header class="wf-between od-row">
+                      <h2 class="section-title" id="wf-today-title">Today</h2>
+                      <time class="wf-today-date" id="wf-today-date"></time>
+                    </header>
+                    <div class="wf-today-rows" id="wf-summary"></div>
+                  </section>
+                  <div id="wf-aiva-today" class="wf-panel ai-today" hidden></div>
+
+                  <div class="wf-tabs od-grid" role="tablist" aria-label="Workflow views">
+                    <button class="wf-tab" id="wf-tab-tasks" type="button" role="tab" aria-selected="true" aria-controls="wf-tasks">Tasks</button>
+                    <button class="wf-tab" id="wf-tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="wf-schedule" tabindex="-1">Schedule</button>
+                    <button class="wf-tab" id="wf-tab-reminders" type="button" role="tab" aria-selected="false" aria-controls="wf-reminders" tabindex="-1">Reminders</button>
+                  </div>
+
+                  <section class="wf-panel" id="wf-tasks" role="tabpanel" aria-labelledby="wf-tab-tasks">
+                    <header class="wf-heading-row od-row">
+                      <h2 class="section-title">Tasks</h2>
+                      <button class="wf-button wf-button-primary" id="wf-add" type="button" data-wf-action="add">
+                        <svg class="od-icon" aria-hidden="true"><use href="#icon-plus"/></svg>Add task
+                      </button>
+                    </header>
+                    <div class="wf-filter-row">
+                      <label class="wf-field">
+                        <span class="wf-label">Search tasks</span>
+                        <span class="wf-search"><svg class="od-icon" aria-hidden="true"><use href="#icon-search"/></svg><input class="wf-input" id="wf-search" type="search" placeholder="Task name or project" /></span>
+                      </label>
+                      <label class="wf-field">
+                        <span class="wf-label">Filter</span>
+                        <select class="wf-input" id="wf-filter">
+                          <option value="active">Active</option><option value="today">Today</option>
+                          <option value="attention">Needs attention</option><option value="completed">Completed</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div id="wf-task-list"></div>
+                    <div id="wf-aiva-suggestion" hidden></div>
+                  </section>
+
+                  <section class="wf-panel" id="wf-schedule" role="tabpanel" aria-labelledby="wf-tab-schedule" hidden>
+                    <h2 class="section-title">Schedule</h2>
+                    <div class="wf-hours">
+                      <h3 class="wf-list-heading">Daily working hours</h3>
+                      <div class="wf-hours-fields">
+                        <label class="wf-field"><span class="wf-label">Start</span><input class="wf-input" id="wf-work-start" type="time" /></label>
+                        <label class="wf-field"><span class="wf-label">Finish</span><input class="wf-input" id="wf-work-end" type="time" /></label>
+                      </div>
+                      <p class="wf-error" id="wf-hours-error" role="alert" hidden></p>
+                      <div><button class="wf-button" type="button" data-wf-action="save-hours">Save hours</button></div>
+                    </div>
+                    <section class="wf-panel" aria-labelledby="wf-attention-title">
+                      <h3 class="wf-list-heading" id="wf-attention-title" tabindex="-1">Needs attention</h3>
+                      <div id="wf-issue-list"></div>
+                      <div id="wf-aiva-issues" hidden></div>
+                    </section>
+                    <section class="wf-panel" aria-labelledby="wf-planned-title">
+                      <h3 class="wf-list-heading" id="wf-planned-title" tabindex="-1">Planned tasks</h3>
+                      <div id="wf-schedule-list"></div>
+                      <div id="wf-aiva-schedule" hidden></div>
+                    </section>
+                  </section>
+
+                  <section class="wf-panel" id="wf-reminders" role="tabpanel" aria-labelledby="wf-tab-reminders" hidden>
+                    <header class="wf-heading-row od-row">
+                      <h2 class="section-title" id="wf-reminders-title" tabindex="-1">Reminders</h2>
+                      <button class="wf-button wf-button-primary" type="button" data-wf-action="set-reminder">
+                        <svg class="od-icon" aria-hidden="true"><use href="#icon-plus"/></svg>Set reminder
+                      </button>
+                    </header>
+                    <div id="wf-reminder-list"></div>
+                    <div id="wf-aiva-reminders" class="wf-panel" hidden></div>
+                  </section>
+                  <p class="wf-warning" id="wf-storage-message" hidden>Changes will be kept until you close this page.</p>
+                  <p class="sr-only" id="wf-status" role="status"></p>
+                  </div>
+                  <section id="wf-aiva-view" class="ai-view" aria-labelledby="ai-screen-title" hidden></section>
+                  <p class="sr-only" id="wf-aiva-status" role="status"></p>
+
+                  <dialog class="workflow-dialog verification-dialog" id="wf-dialog" aria-labelledby="wf-dialog-title">
+                    <header class="wf-dialog-heading od-row">
+                      <h2 class="section-title od-fill" id="wf-dialog-title" tabindex="-1"></h2>
+                      <button class="icon-button" type="button" aria-label="Close" data-wf-action="close">
+                        <svg class="od-icon" aria-hidden="true"><use href="#icon-close"/></svg>
+                      </button>
+                    </header>
+                    <div class="wf-dialog-body" id="wf-dialog-body"></div>
+                  </dialog>
+                </div>
+              </section>
+            </div>
+
+            <nav class="home-nav od-grid" aria-label="AIVA sections">
+              <button class="home-nav-button" type="button" aria-label="Chat" aria-pressed="false">
+                <svg class="od-icon" aria-hidden="true"><use href="#icon-chat"/></svg>
+                <span class="home-nav-label" aria-hidden="true">Chat</span>
+              </button>
+              <button class="home-nav-button" type="button" aria-label="Permissions" aria-pressed="false">
+                <svg class="od-icon" aria-hidden="true"><use href="#icon-permissions"/></svg>
+                <span class="home-nav-label" aria-hidden="true">Permissions</span>
+              </button>
+              <div class="other-nav-slot" id="other-nav-slot">
+                <button class="home-nav-button" id="open-other-menu" type="button" aria-label="Other" aria-pressed="false" aria-expanded="false" aria-controls="other-options">
+                  <svg class="od-icon" aria-hidden="true"><use href="#icon-other"/></svg>
+                  <span class="home-nav-label" aria-hidden="true">Other</span>
+                </button>
+                <ul class="other-menu" id="other-options" aria-label="Other options" hidden>
+                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-workflow" data-workflow-option><span>My Workflow</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
+                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-my-home"><span>My Home</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
+                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-career"><span>Career Guide</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
+                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-notifications"><span>Notifications</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
+                </ul>
+              </div>
+              <button class="home-nav-button" type="button" aria-label="Settings" aria-pressed="false">
+                <svg class="od-icon" aria-hidden="true"><use href="#icon-settings"/></svg>
+                <span class="home-nav-label" aria-hidden="true">Settings</span>
+              </button>
+            </nav>
+          </section>
+
+          <section id="details" aria-labelledby="device-title" hidden>
+            <header class="app-bar od-row">
+              <button class="icon-button" id="back-button" type="button" aria-label="Back to devices" title="Back to devices">
+                <svg class="od-icon" aria-hidden="true"><use href="#icon-back"/></svg>
+              </button>
+            </header>
+            <div class="detail-intro">
+              <h1 class="screen-title" id="device-title" tabindex="-1"></h1>
+            </div>
+            <div class="signal-panel detail-art" aria-hidden="true">
+              <span class="detail-node"><svg class="od-icon"><use id="device-hero-icon" href="#icon-phone"/></svg></span>
+            </div>
+            <dl class="detail-fields">
+              <div class="detail-field od-row">
+                <dt class="od-row"><svg class="od-icon" aria-hidden="true"><use id="device-type-icon" href="#icon-phone"/></svg><span>Type</span></dt>
+                <dd id="device-type"></dd>
+              </div>
+              <div class="detail-field od-row">
+                <dt class="od-row"><svg class="od-icon" aria-hidden="true"><use href="#icon-wifi"/></svg><span>Connection</span></dt>
+                <dd id="device-transport"></dd>
+              </div>
+              <div class="detail-field od-row">
+                <dt class="od-row"><svg class="od-icon" aria-hidden="true"><use href="#icon-link"/></svg><span>Status</span></dt>
+                <dd id="device-status"></dd>
+              </div>
+            </dl>
+            <button class="pair-button" id="pair-button" type="button" aria-haspopup="dialog">
+              <svg class="od-icon" aria-hidden="true"><use id="pair-action-icon" href="#icon-link"/></svg>
+              <span id="pair-action-text">Pair</span>
+            </button>
+          </section>
+
+          <dialog class="verification-dialog" id="verification-dialog" aria-labelledby="verification-title" aria-describedby="verification-hint verification-code">
+            <div class="verification-content od-stack">
+              <header class="verification-heading od-row">
+                <svg class="od-icon" aria-hidden="true"><use href="#icon-code"/></svg>
+                <h2 class="section-title" id="verification-title">Verification code</h2>
+              </header>
+              <p class="verification-hint" id="verification-hint">Check that this code matches the one on your device.</p>
+              <p class="verification-code od-nowrap" id="verification-code"></p>
+              <div class="verification-actions od-row">
+                <button class="verification-cancel" id="cancel-verification" type="button" autofocus>Cancel</button>
+                <button class="pair-button" id="confirm-pair" type="button">Confirm &amp; pair</button>
+              </div>
+            </div>
+          </dialog>
+
+          <template id="device-row-template">
+            <li>
+              <button class="device-row od-row" type="button">
+                <span class="device-icon" aria-hidden="true"><svg class="od-icon"><use data-kind-icon/></svg></span>
+                <span class="od-field od-fill">
+                  <span class="device-name od-truncate" data-device-name></span>
+                  <span class="device-connection" data-device-connection></span>
+                </span>
+                <svg class="od-icon device-affordance" aria-hidden="true"><use data-row-icon/></svg>
+              </button>
+            </li>
+          </template>
+          <template id="home-device-template">
+            <li class="home-device od-row">
+              <span class="device-icon" aria-hidden="true"><svg class="od-icon"><use data-home-kind/></svg></span>
+              <span class="device-name od-fill" data-home-name></span>
+              <svg class="od-icon device-affordance" aria-hidden="true"><use href="#icon-wifi"/></svg>
+            </li>
+          </template>
+          <p class="sr-only" id="announcement" role="status"></p>
+        </div>
+        <!-- APP CONTENT END -->
+      </main>
+
+      <div class="status-bar" aria-hidden="true">
+        <span class="status-time">9:41</span>
+        <span class="status-cutout-zone"></span>
+        <span class="status-icons">
+          <svg class="connectivity" viewBox="0 0 15 12"><path d="M1.5 10.5v-2m4 2v-4.5m4 4.5v-7m4 7v-9"/></svg>
+          <svg class="wifi" viewBox="0 0 16 12"><path d="M1.5 4.7a9.2 9.2 0 0 1 13 0M4.2 7.3a5.4 5.4 0 0 1 7.6 0M6.9 10a1.55 1.55 0 0 1 2.2 0"/></svg>
+          <svg class="battery" viewBox="0 0 20 11"><rect x=".75" y="1.25" width="16.5" height="8.5" rx="2"/><path d="M18.5 4v3M3.2 3.4h10.4v4.2H3.2z" fill="currentColor" stroke="none"/></svg>
+        </span>
+      </div>
+      <div class="camera-dot" aria-hidden="true"></div>
+      <div class="gesture-indicator" aria-hidden="true"></div>
+    </section>
+  </div>
+
+  <script src="assets/aiva-model.js"></script>
+  <script src="assets/workflow-data.js"></script>
+  <script src="assets/workflow.js"></script>
+  <script src="assets/vendor/pptxgenjs.bundle.js"></script>
+  <script src="assets/workflow-deliverables.js"></script>
+  <script src="assets/workflow-execution.js"></script>
+  <script src="assets/workflow-aiva.js"></script>
+  <script>
+    'use strict';
+
+    /** @typedef {'phone' | 'laptop' | 'sensor'} DeviceKind */
+    /** @typedef {{id: string, name: string, kind: DeviceKind, type: string, verificationCode: string}} Device */
+    const connection = 'Wi-Fi';
+    /** @type {readonly Device[]} */
+    const devices = [
+      { id: 'phone', name: 'Android phone', kind: 'phone', type: 'Smartphone', verificationCode: '431 807' },
+      { id: 'laptop', name: 'Home laptop', kind: 'laptop', type: 'Computer', verificationCode: '705 246' },
+      { id: 'sensor', name: 'Room sensor', kind: 'sensor', type: 'ESP32 sensor', verificationCode: '192 538' },
+    ];
+    /** @type {readonly {name: string, kind: DeviceKind | 'light' | 'washer' | 'vacuum' | 'tv'}[]} */
+    const initialConnectedDevices = [
+      { name: 'Living room light', kind: 'light' },
+      { name: 'Washing machine', kind: 'washer' },
+      { name: 'Robot vacuum', kind: 'vacuum' },
+      { name: 'Living room TV', kind: 'tv' },
+      { name: 'Family laptop', kind: 'laptop' },
+      { name: 'Kitchen Android phone', kind: 'phone' },
+    ];
+
+    const viewport = document.querySelector('.phone-content');
+    const discovery = document.getElementById('discovery');
+    const pairingTitle = document.getElementById('pairing-title');
+    const details = document.getElementById('details');
+    const availableList = document.getElementById('available-devices');
+    const pairedList = document.getElementById('paired-devices');
+    const pairedSection = document.getElementById('paired-section');
+    const emptyState = document.getElementById('empty-state');
+    const rowTemplate = document.getElementById('device-row-template');
+    const scanButton = document.getElementById('scan-button');
+    const scanLabel = document.getElementById('scan-label');
+    const announcement = document.getElementById('announcement');
+    const deviceTitle = document.getElementById('device-title');
+    const deviceHeroIcon = document.getElementById('device-hero-icon');
+    const deviceTypeIcon = document.getElementById('device-type-icon');
+    const deviceType = document.getElementById('device-type');
+    const deviceTransport = document.getElementById('device-transport');
+    const deviceStatus = document.getElementById('device-status');
+    const verificationDialog = document.querySelector('dialog#verification-dialog');
+    const verificationCode = document.getElementById('verification-code');
+    const cancelVerification = document.getElementById('cancel-verification');
+    const confirmPair = document.getElementById('confirm-pair');
+    const pairButton = document.getElementById('pair-button');
+    const pairActionIcon = document.getElementById('pair-action-icon');
+    const pairActionText = document.getElementById('pair-action-text');
+    const backButton = document.getElementById('back-button');
+    const openHomeButton = document.getElementById('open-home');
+    const closeHomeButton = document.getElementById('close-home');
+    const home = document.getElementById('home');
+    const homeTitle = document.getElementById('home-title');
+    const homeScroll = document.getElementById('home-scroll');
+    const homeDashboard = document.getElementById('home-dashboard');
+    const homeSection = document.getElementById('home-section');
+    const homeSectionTitle = document.getElementById('home-section-title');
+    const homeSectionIcon = document.getElementById('home-section-icon');
+    const homePlaceholder = document.getElementById('home-placeholder');
+    const workflow = document.getElementById('workflow');
+    const closeHomeSection = document.getElementById('close-home-section');
+    const homeNavButtons = Array.from(home.querySelectorAll('.home-nav-button'));
+    const otherNavSlot = document.getElementById('other-nav-slot');
+    const otherButton = document.getElementById('open-other-menu');
+    const otherMenu = document.getElementById('other-options');
+    const otherOptions = Array.from(otherMenu.querySelectorAll('button'));
+    const homeDeviceTemplate = document.getElementById('home-device-template');
+    const connectedList = document.getElementById('connected-devices');
+    const modelCanvas = document.querySelector('canvas#robot-canvas');
+    const modelFallback = document.getElementById('model-fallback');
+    const modelHint = document.getElementById('model-hint');
+
+    const pairedIds = new Set();
+    const rowButtons = new Map();
+    /** @type {{screen: 'list'} | {screen: 'details', device: Device, listScrollTop: number} | {screen: 'home', listScrollTop: number}} */
+    let view = { screen: 'list' };
+    let scanning = false;
+    let modelStarted = false;
+    let dashboardScrollTop = 0;
+    /** @type {HTMLButtonElement | null} */
+    let activeOtherOption = null;
+
+    /** @param {Device} device */
+    function createRow(device) {
+      const row = rowTemplate.content.firstElementChild.cloneNode(true);
+      const button = row.querySelector('button');
+      const paired = pairedIds.has(device.id);
+      row.querySelector('[data-kind-icon]').setAttribute('href', `#icon-${device.kind}`);
+      row.querySelector('[data-device-name]').textContent = device.name;
+      row.querySelector('[data-device-connection]').textContent = connection;
+      row.querySelector('[data-row-icon]').setAttribute('href', paired ? '#icon-check' : '#icon-chevron');
+      button.addEventListener('click', () => openDetails(device));
+      rowButtons.set(device.id, button);
+      return row;
+    }
+
+    function renderLists() {
+      const available = devices.filter((device) => !pairedIds.has(device.id));
+      const paired = devices.filter((device) => pairedIds.has(device.id));
+      rowButtons.clear();
+      availableList.replaceChildren(...available.map(createRow));
+      pairedList.replaceChildren(...paired.map(createRow));
+      emptyState.hidden = available.length > 0;
+      pairedSection.hidden = paired.length === 0;
+      connectedList.replaceChildren(...[...initialConnectedDevices, ...paired].map((device) => {
+        const row = homeDeviceTemplate.content.firstElementChild.cloneNode(true);
+        row.querySelector('[data-home-kind]').setAttribute('href', `#icon-${device.kind}`);
+        row.querySelector('[data-home-name]').textContent = device.name;
+        return row;
+      }));
+    }
+
+    function showModelPhoto() {
+      const restoreFocus = document.activeElement === modelCanvas;
+      modelCanvas.hidden = true;
+      modelHint.hidden = true;
+      modelFallback.hidden = false;
+      if (restoreFocus) homeTitle.focus({ preventScroll: true });
+    }
+
+    openHomeButton.addEventListener('click', () => {
+      if (view.screen !== 'list') return;
+      view = { screen: 'home', listScrollTop: viewport.scrollTop };
+      discovery.hidden = true;
+      home.hidden = false;
+      viewport.scrollTop = 0;
+      homeScroll.scrollTop = 0;
+      homeTitle.focus({ preventScroll: true });
+      if (!modelStarted && typeof window.mountAivaModel === 'function') {
+        modelStarted = true;
+        modelCanvas.hidden = false;
+        if (window.mountAivaModel(modelCanvas)) {
+          modelFallback.hidden = true;
+          modelHint.hidden = false;
+        } else {
+          showModelPhoto();
+        }
+      }
+    });
+    modelCanvas.addEventListener('aiva-model-unavailable', showModelPhoto);
+
+    closeHomeButton.addEventListener('click', () => {
+      if (view.screen !== 'home') return;
+      const { listScrollTop } = view;
+      view = { screen: 'list' };
+      home.hidden = true;
+      discovery.hidden = false;
+      viewport.scrollTop = listScrollTop;
+      openHomeButton.focus({ preventScroll: true });
+    });
+
+    function openOtherMenu(focusTarget = otherOptions[0]) {
+      otherMenu.hidden = false;
+      otherButton.setAttribute('aria-expanded', 'true');
+      focusTarget.focus({ preventScroll: true });
+    }
+
+    function closeOtherMenu() {
+      otherMenu.hidden = true;
+      otherButton.setAttribute('aria-expanded', 'false');
+    }
+
+    /** @param {string} title @param {string} icon @param {Element} navButton @param {boolean} [showWorkflow] */
+    function showHomeSection(title, icon, navButton, showWorkflow = false) {
+      closeOtherMenu();
+      if (!homeDashboard.hidden) dashboardScrollTop = homeScroll.scrollTop;
+      for (const item of homeNavButtons) item.setAttribute('aria-pressed', String(item === navButton));
+      homeSectionTitle.textContent = title;
+      homeSectionIcon.setAttribute('href', icon);
+      const backLabel = navButton === otherButton ? 'Back to Other options' : 'Back to AIVA home';
+      closeHomeSection.setAttribute('aria-label', backLabel);
+      closeHomeSection.title = backLabel;
+      homeDashboard.hidden = true;
+      homeSection.hidden = false;
+      homePlaceholder.hidden = showWorkflow;
+      workflow.hidden = !showWorkflow;
+      if (showWorkflow) workflow.dispatchEvent(new Event('workflow-open'));
+      homeScroll.scrollTop = 0;
+      homeSectionTitle.focus({ preventScroll: true });
+    }
+
+    closeHomeSection.addEventListener('click', () => {
+      const activeButton = homeNavButtons.find((button) => button.getAttribute('aria-pressed') === 'true');
+      activeButton?.setAttribute('aria-pressed', 'false');
+      homeSection.hidden = true;
+      homeDashboard.hidden = false;
+      homeScroll.scrollTop = dashboardScrollTop;
+      if (activeOtherOption) {
+        const previousOption = activeOtherOption;
+        activeOtherOption = null;
+        openOtherMenu(previousOption);
+        return;
+      }
+      (activeButton ?? homeTitle).focus({ preventScroll: true });
+    });
+
+    for (const option of otherOptions) {
+      option.addEventListener('click', () => {
+        activeOtherOption = option;
+        showHomeSection(option.textContent.trim(), option.dataset.sectionIcon, otherButton, option.hasAttribute('data-workflow-option'));
+      });
+    }
+
+    document.addEventListener('pointerdown', (event) => {
+      if (otherMenu.hidden || otherNavSlot.contains(event.target)) return;
+      const restoreFocus = otherMenu.contains(document.activeElement);
+      closeOtherMenu();
+      if (restoreFocus) otherButton.focus({ preventScroll: true });
+    });
+    document.addEventListener('focusin', (event) => {
+      if (!otherMenu.hidden && !otherNavSlot.contains(event.target)) closeOtherMenu();
+    });
+    home.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || otherMenu.hidden) return;
+      event.preventDefault();
+      closeOtherMenu();
+      otherButton.focus({ preventScroll: true });
+    });
+
+    for (const button of homeNavButtons) {
+      let holdTimer;
+      let labelTimer;
+      let longPressed = false;
+      let touchStart;
+      button.addEventListener('pointerdown', (event) => {
+        longPressed = false;
+        if (event.pointerType === 'mouse' || !event.isPrimary) return;
+        for (const item of homeNavButtons) item.removeAttribute('data-show-label');
+        window.clearTimeout(holdTimer);
+        window.clearTimeout(labelTimer);
+        touchStart = { x: event.clientX, y: event.clientY };
+        holdTimer = window.setTimeout(() => {
+          longPressed = true;
+          button.setAttribute('data-show-label', '');
+        }, 480);
+      });
+      button.addEventListener('pointermove', (event) => {
+        if (touchStart && Math.hypot(event.clientX - touchStart.x, event.clientY - touchStart.y) > 10) {
+          window.clearTimeout(holdTimer);
+        }
+      });
+      button.addEventListener('pointerup', () => {
+        window.clearTimeout(holdTimer);
+        touchStart = null;
+        if (longPressed) labelTimer = window.setTimeout(() => button.removeAttribute('data-show-label'), 1000);
+      });
+      button.addEventListener('pointercancel', () => {
+        window.clearTimeout(holdTimer);
+        touchStart = null;
+        button.removeAttribute('data-show-label');
+      });
+      button.addEventListener('contextmenu', (event) => event.preventDefault());
+      button.addEventListener('click', (event) => {
+        if (longPressed && event.detail > 0) {
+          longPressed = false;
+          return;
+        }
+        if (view.screen !== 'home') return;
+        if (button === otherButton) {
+          if (otherMenu.hidden) {
+            openOtherMenu();
+          } else {
+            closeOtherMenu();
+            otherButton.focus({ preventScroll: true });
+          }
+          return;
+        }
+        activeOtherOption = null;
+        showHomeSection(button.getAttribute('aria-label'), button.querySelector('use').getAttribute('href'), button);
+      });
+    }
+
+    /** @param {Device} device */
+    function renderDetails(device) {
+      const paired = pairedIds.has(device.id);
+      const kindIcon = `#icon-${device.kind}`;
+      deviceTitle.textContent = device.name;
+      deviceHeroIcon.setAttribute('href', kindIcon);
+      deviceTypeIcon.setAttribute('href', kindIcon);
+      deviceType.textContent = device.type;
+      deviceTransport.textContent = connection;
+      deviceStatus.textContent = paired ? 'Paired' : 'Ready to pair';
+      deviceStatus.dataset.paired = String(paired);
+      pairActionIcon.setAttribute('href', paired ? '#icon-check' : '#icon-link');
+      pairActionText.textContent = paired ? 'Done' : 'Pair';
+      pairButton.setAttribute('aria-haspopup', paired ? 'false' : 'dialog');
+    }
+
+    /** @param {Device} device */
+    function openDetails(device) {
+      view = { screen: 'details', device, listScrollTop: viewport.scrollTop };
+      renderDetails(device);
+      discovery.hidden = true;
+      details.hidden = false;
+      viewport.scrollTop = 0;
+      deviceTitle.focus({ preventScroll: true });
+    }
+
+    function returnToList() {
+      if (view.screen !== 'details') return;
+      const { device, listScrollTop } = view;
+      view = { screen: 'list' };
+      details.hidden = true;
+      discovery.hidden = false;
+      viewport.scrollTop = listScrollTop;
+      const trigger = rowButtons.get(device.id) ?? pairingTitle;
+      trigger.focus();
+    }
+
+    backButton.addEventListener('click', returnToList);
+    pairButton.addEventListener('click', () => {
+      if (view.screen !== 'details') return;
+      const { device } = view;
+      if (pairedIds.has(device.id)) {
+        returnToList();
+        return;
+      }
+      verificationCode.textContent = device.verificationCode;
+      verificationDialog.showModal();
+    });
+
+    cancelVerification.addEventListener('click', () => verificationDialog.close());
+    verificationDialog.addEventListener('close', () => {
+      if (verificationDialog.open) return;
+      verificationCode.textContent = '';
+      if (view.screen === 'details') pairButton.focus({ preventScroll: true });
+    });
+    confirmPair.addEventListener('click', () => {
+      if (!verificationDialog.open || view.screen !== 'details') return;
+      const { device } = view;
+      pairedIds.add(device.id);
+      renderDetails(device);
+      renderLists();
+      verificationDialog.close();
+      announcement.textContent = `${device.name} paired.`;
+    });
+
+    scanButton.addEventListener('click', () => {
+      if (scanning) return;
+      scanning = true;
+      scanButton.setAttribute('aria-disabled', 'true');
+      scanLabel.textContent = 'Scanning for devices…';
+      announcement.textContent = 'Scanning for devices.';
+      window.setTimeout(() => {
+        const count = devices.length - pairedIds.size;
+        scanning = false;
+        scanButton.setAttribute('aria-disabled', 'false');
+        scanLabel.textContent = 'Scan complete';
+        const deviceLabel = count === 1 ? 'device' : 'devices';
+        announcement.textContent = `Scan complete. ${count} ${deviceLabel} available.`;
+      }, 650);
+    });
+
+    renderLists();
+  </script>
+</body>
+</html>
