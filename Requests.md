@@ -12,3 +12,9 @@ APPROVED: false
 ```
 
 ---
+
+name of the folder to access: Mobile
+reason: Request write access to add `Mobile App UI.zip` under `Design/Mobile/`.
+your-github-user: JamesonJoseph
+your folder: Robot codes
+APPROVED: false
