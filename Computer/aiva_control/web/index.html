@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#f3f6f3">
+  <meta name="description" content="Find and connect to AIVA computers on your Wi-Fi">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="AIVA">
+  <title>AIVA — Connect</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="/static/icons/aiva-192.png">
+  <link rel="apple-touch-icon" href="/static/icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body class="controller">
+  <header class="topbar">
+    <div id="brand-header" class="header-inner">
+      <a class="brand" href="#discover" aria-label="AIVA home"><span class="brand-mark" aria-hidden="true"></span><span>AIVA</span></a>
+      <nav id="desktop-primary-nav" class="desktop-nav" aria-label="AIVA navigation">
+        <a href="#discover" data-route="discover">Discover</a>
+        <a href="#pair" data-route="pair">Pair</a>
+        <a href="#connection" data-route="connection">Connection</a>
+      </nav>
+      <div class="header-actions">
+        <button id="install-app" class="install-button" type="button" aria-label="Install AIVA" title="Install AIVA">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M5 17v3h14v-3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span>Install</span>
+        </button>
+        <div id="scan-status" class="scan-status"><span class="scan-indicator"><span></span></span><span id="scan-status-text">Wi-Fi</span></div>
+      </div>
+    </div>
+    <div id="pair-header" class="pair-header hidden">
+      <button id="pair-back" class="icon-button" type="button" aria-label="Back to nearby devices"><span class="back-chevron" aria-hidden="true"></span></button>
+      <h1 id="pair-page-title">Pair device</h1>
+      <span class="pair-header-spacer" aria-hidden="true"></span>
+    </div>
+  </header>
+
+  <main class="shell">
+    <nav id="feature-nav" class="feature-nav hidden" aria-label="Connected computer features">
+      <button class="nav-item" data-view="settings" type="button">Connection</button>
+      <button class="nav-item" data-view="files" type="button">Files</button>
+      <button class="nav-item" data-view="system" type="button">System</button>
+      <button class="nav-item" data-view="screen" type="button">Screen</button>
+    </nav>
+
+    <section id="view-devices" class="view active" aria-labelledby="devices-title">
+      <div class="discovery-heading">
+        <div>
+          <h1 id="devices-title">Nearby devices</h1>
+          <p>Select an AIVA computer on your Wi-Fi</p>
+        </div>
+        <button id="refresh-devices" class="refresh-button" type="button" aria-label="Rescan Wi-Fi network">
+          <svg class="refresh-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M20 7v5h-5M4 17v-5h5M5.64 5.64A9 9 0 0 1 20 12M18.36 18.36A9 9 0 0 1 4 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+      </div>
+      <p id="discovery-note" class="discovery-note" role="status" aria-live="polite">Finding devices…</p>
+      <div id="device-list" class="device-list" role="listbox" aria-label="Available AIVA computers"></div>
+      <div id="connect-bar" class="connect-bar hidden">
+        <button id="connect-action" class="connect-button" type="button">
+          <span>Continue with <strong id="selected-device-name"></strong></span>
+          <span class="button-chevron" aria-hidden="true"></span>
+        </button>
+      </div>
+    </section>
+
+    <section id="view-pair" class="view pair-view" aria-labelledby="pair-page-title">
+      <div class="selected-device">
+        <span class="selected-device-icon" aria-hidden="true"></span>
+        <span class="selected-device-info"><strong id="pair-device-name">AIVA computer</strong><small id="pair-device-meta">On this Wi-Fi</small></span>
+      </div>
+      <form id="pair-form" class="pair-form">
+        <fieldset class="otp-fieldset">
+          <legend>Enter the one-time code</legend>
+          <p class="otp-helper">Create an 8-digit code in the AIVA monitor on your laptop.</p>
+          <div id="otp-container" class="otp-container" aria-label="8-digit pairing code">
+            <input class="otp-box" aria-label="Digit 1" autocomplete="one-time-code" inputmode="numeric" maxlength="1" pattern="[0-9]" type="text">
+            <input class="otp-box" aria-label="Digit 2" inputmode="numeric" maxlength="1" pattern="[0-9]" type="text">
+            <input class="otp-box" aria-label="Digit 3" inputmode="numeric" maxlength="1" pattern="[0-9]" type="text">
+            <span class="otp-divider" aria-hidden="true"></span>
+            <input class="otp-box" aria-label="Digit 4" inputmode="numeric" maxlength="1" pattern="[0-9]" type="text">
+            <input class="otp-box" aria-label="Digit 5" inputmode="numeric" maxlength="1" pattern="[0-9]" type="text">
+            <input class="otp-box" aria-label="Digit 6" inputmode="numeric" maxlength="1" pattern="[0-9]" type="text">
+            <span class="otp-divider" aria-hidden="true"></span>
+            <input class="otp-box" aria-label="Digit 7" inputmode="numeric" maxlength="1" pattern="[0-9]" type="text">
+            <input class="otp-box" aria-label="Digit 8" inputmode="numeric" maxlength="1" pattern="[0-9]" type="text">
+          </div>
+        </fieldset>
+
+        <details class="pair-permissions">
+          <summary>Access permissions</summary>
+          <fieldset class="permission-picker">
+            <label class="permission-option"><input id="grant-system" type="checkbox" checked> System information</label>
+            <label class="permission-option"><input id="grant-files" type="checkbox" checked> Approved files</label>
+            <label class="permission-option"><input id="grant-screen-view" type="checkbox"> View screen</label>
+            <label class="permission-option"><input id="grant-screen-control" type="checkbox"> Control mouse and keyboard</label>
+          </fieldset>
+        </details>
+
+        <p id="pair-status" class="notice notice-info hidden" role="status"></p>
+        <p id="pair-error" class="pair-error hidden" role="alert"></p>
+        <div class="pair-actions">
+          <button id="pair-action" class="connect-button" type="submit" disabled>Pair</button>
+          <button id="cancel-pair" class="cancel-button" type="button">Cancel</button>
+        </div>
+      </form>
+    </section>
+
+    <section id="view-settings" class="view" aria-labelledby="settings-title">
+      <a class="back-link" href="#discover">← Nearby devices</a>
+      <h1 id="settings-title">Connection</h1>
+      <div id="settings-content" class="stack-content"><div class="empty-state">Pair a computer to see its connection details.</div></div>
+    </section>
+
+    <section id="view-files" class="view" aria-labelledby="files-title">
+      <h1 id="files-title">Files</h1>
+      <div id="files-content" class="card"><div class="empty-state">Pair a phone with file access to browse approved folders.</div></div>
+    </section>
+
+    <section id="view-system" class="view" aria-labelledby="system-title">
+      <div class="section-heading"><h1 id="system-title">System details</h1><button id="refresh-system" class="button button-quiet" type="button">Refresh</button></div>
+      <div id="system-content" class="stack-content"><div class="empty-state">Pair a phone with system access to view details.</div></div>
+    </section>
+
+    <section id="view-screen" class="view" aria-labelledby="screen-title">
+      <h1 id="screen-title">Remote screen</h1>
+      <div id="screen-content" class="card screen-card">
+        <div id="screen-idle" class="screen-idle"><span class="screen-symbol">▣</span><h3>Start a private session</h3><p>Your Windows computer will display an approval prompt before sharing its screen.</p>
+          <label id="screen-control-option" class="check-row screen-control-option"><input id="enable-control" type="checkbox"><span><strong>Allow mouse and keyboard input</strong><small>Only available if this phone was granted control permission</small></span></label>
+          <button id="start-screen" class="button button-primary" type="button">Request screen access</button>
+        </div>
+        <div id="screen-active" class="screen-active hidden">
+          <div class="screen-toolbar"><span id="screen-session-status" class="status-badge status-live"><span class="pulse-dot"></span> Session active</span><button id="stop-screen" class="button button-danger" type="button">Stop session</button></div>
+          <div id="screen-frame" class="screen-frame"><img id="desktop-image" alt="Live view of the approved Windows desktop"><div id="screen-loading" class="screen-loading">Waiting for the first frame…</div></div>
+          <div id="keyboard-controls" class="keyboard-controls hidden"><form id="type-form"><label class="sr-only" for="type-text">Text to type on Windows</label><input id="type-text" maxlength="500" placeholder="Type on Windows…" autocomplete="off"><button class="button button-secondary" type="submit">Send</button></form><div class="quick-keys"><button type="button" data-key="enter">Enter</button><button type="button" data-key="backspace">⌫</button><button type="button" data-key="esc">Esc</button><span>Tap the desktop image to click.</span></div></div>
+          <p class="fine-print">The Windows user can end the session at any time.</p>
+        </div>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  </main>
+
+  <nav id="discovery-bottom-nav" class="mobile-bottom-nav" aria-label="Connection setup">
+    <a href="#discover" data-route="discover" aria-current="page"><span class="nav-devices-icon" aria-hidden="true"></span><span>Discover</span></a>
+    <a href="#pair" data-route="pair"><span class="nav-pair-icon" aria-hidden="true"></span><span>Pair</span></a>
+    <a href="#connection" data-route="connection"><span class="nav-connection-icon" aria-hidden="true"></span><span>Connection</span></a>
+  </nav>
+  <nav id="feature-bottom-nav" class="mobile-bottom-nav hidden" aria-label="Connected computer features">
+    <a href="#connection" data-view="settings">Connection</a>
+    <a href="#files" data-view="files">Files</a>
+    <a href="#system" data-view="system">System</a>
+    <a href="#screen" data-view="screen">Screen</a>
+  </nav>
+  <script src="/static/app.js" defer></script>
+</body>
+</html>
