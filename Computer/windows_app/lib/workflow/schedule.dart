@@ -1,0 +1,388 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../agent.dart';
+import '../graphite.dart';
+import 'client.dart';
+import 'editor.dart';
+
+class Schedule extends StatefulWidget {
+  final Planner planner;
+  final ValueChanged<Json> open;
+  final String search;
+  final VoidCallback top;
+  const Schedule({
+    super.key,
+    required this.planner,
+    required this.open,
+    required this.search,
+    required this.top,
+  });
+  @override
+  State<Schedule> createState() => _ScheduleState();
+}
+
+class _ScheduleState extends State<Schedule> {
+  Planner get p => widget.planner;
+  final selected = <String>{};
+  late final days = Set<int>.from(p.hours['days']);
+  late final from = TextEditingController(text: p.hours['from']);
+  late final until = TextEditingController(text: p.hours['until']);
+  int offset = 0;
+  bool strict = false, shift = false, accept = false;
+  Json? proposal;
+  static const names = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+  @override
+  void dispose() {
+    from.dispose();
+    until.dispose();
+    super.dispose();
+  }
+
+  Future<void> suggest() async {
+    final result = await p.perform('propose', {
+      'keys': selected.toList(),
+      'strict': strict,
+    });
+    if (!mounted) return;
+    setState(() {
+      proposal = result;
+      accept = false;
+      shift = false;
+    });
+    widget.top();
+  }
+
+  Future<void> apply() async {
+    final result = await p.perform('apply', {
+      'proposal': proposal!['id'],
+      'shift': shift,
+      'allowLate': accept,
+    });
+    if (!mounted) return;
+    if (result != null) {
+      setState(() {
+        proposal = null;
+        selected.clear();
+      });
+      ScaffoldMessenger.of(context)
+          .showSnackBar(const SnackBar(content: Text('Schedule saved.')));
+    }
+    widget.top();
+  }
+
+  List<Widget> _reviewChange(Json change) {
+    final task = p.task(change['id']);
+    final start = task?['start'];
+    return [
+      const Divider(),
+      gap,
+      Text(task?['title'] ?? 'Task unavailable', style: itemTitle),
+      property('Current start', start == '' ? 'Not scheduled' : start ?? '—'),
+      property(
+        'Proposed',
+        '${change['start']} – ${change['end'].substring(11)}',
+      ),
+      if (change['late'] > 0)
+        property('After deadline', '${change['late']} min'),
+      if (change['shifted'] != '')
+        property(
+          'Reminder',
+          shift ? change['shifted'] : task?['reminder'] ?? '—',
+        ),
+      gap,
+    ];
+  }
+
+  Widget review() {
+    final changes = List<Json>.from(proposal!['changes']);
+    final late = changes.any((c) => c['late'] > 0);
+    final stale =
+        proposal!['revision'] != p.revision ||
+        proposal!['expires'] * 1000 <= p.now.millisecondsSinceEpoch;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        subheading(Icons.event_available_outlined, 'Suggested schedule'),
+        gap,
+        Text(
+          stale
+              ? 'Your plan changed or the proposal expired. Generate a new suggestion.'
+              : 'Within working hours · Dependencies checked · No overlaps',
+        ),
+        gap,
+        for (final change in changes) ..._reviewChange(change),
+        if (changes.any((c) => c['shifted'] != ''))
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: shift,
+            onChanged: (v) => setState(() => shift = v!),
+            title: const Text('Shift reminders with moved work'),
+          ),
+        if (late)
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: accept,
+            onChanged: (v) => setState(() => accept = v!),
+            title: const Text('Accept finishes after deadlines'),
+          ),
+        gap,
+        Wrap(
+          spacing: 16,
+          runSpacing: 8,
+          children: [
+            TextButton(
+              onPressed: p.loading
+                  ? null
+                  : () => setState(() => proposal = null),
+              child: const Text('Keep current'),
+            ),
+            FilledButton(
+              onPressed: stale || p.loading || (late && !accept) ? null : apply,
+              child: const Text('Apply schedule'),
+            ),
+          ],
+        ),
+      ],
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (context, box) {
+      final week = [
+        for (int i = 0; i < 7; i++)
+          DateTime(p.now.year, p.now.month, p.now.day + i),
+      ];
+      final date = dayKey(week[offset]);
+      final tasks = p.tasks
+          .where(
+            (t) => '${t['title']} ${t['project']}'.toLowerCase().contains(
+              widget.search,
+            ),
+          )
+          .toList();
+      final appointments =
+          tasks
+              .where(
+                (t) =>
+                    t['start'] != '' &&
+                    t['start'].substring(0, 10).compareTo(date) <= 0 &&
+                    (t['end'] as String).compareTo('$date 00:00') > 0,
+              )
+              .toList()
+            ..sort((a, b) => a['start'].compareTo(b['start']));
+      final available = tasks.where((t) => !t['done'] && !t['pinned']);
+      final calendar = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          subheading(Icons.calendar_month_outlined, 'Next seven days'),
+          gap,
+          Wrap(
+            spacing: 6,
+            runSpacing: 6,
+            children: [
+              for (int i = 0; i < week.length; i++)
+                ChoiceChip(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 3,
+                    vertical: 5,
+                  ),
+                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
+                  showCheckmark: false,
+                  label: SizedBox(
+                    width: 34,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Text(
+                          names[week[i].weekday - 1],
+                          style: const TextStyle(fontSize: 12),
+                        ),
+                        Text(
+                          '${week[i].day}',
+                          style: const TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  selected: i == offset,
+                  onSelected: (_) => setState(() => offset = i),
+                ),
+            ],
+          ),
+          space,
+          Text(
+            MaterialLocalizations.of(context).formatFullDate(week[offset]),
+            style: itemTitle,
+          ),
+          gap,
+          if (appointments.isEmpty)
+            const Text('No work scheduled for this day.'),
+          for (final t in appointments)
+            SelectRow(
+              selected: false,
+              onTap: () => widget.open(t),
+              leading: Icon(
+                t['done']
+                    ? Icons.check_circle_outline
+                    : t['pinned']
+                    ? Icons.push_pin_outlined
+                    : Icons.schedule,
+              ),
+              title: t['title'],
+              subtitle:
+                  '${t['start'].substring(11)} – ${t['end'].substring(11)}${t['pinned'] ? ' · Pinned' : ''}${t['late'] > 0 ? ' · Late' : ''}',
+            ),
+          space,
+          const Divider(),
+          ExpansionTile(
+            tilePadding: EdgeInsets.zero,
+            title: const Text('Working hours', style: itemTitle),
+            subtitle: Text(
+              '${p.hours['from']} – ${p.hours['until']}  ·  ${p.zone}',
+            ),
+            children: [
+              Wrap(
+                spacing: 5,
+                runSpacing: 5,
+                children: [
+                  for (int d = 1; d <= 7; d++)
+                    FilterChip(
+                      label: Text(names[d - 1]),
+                      selected: days.contains(d),
+                      onSelected: (yes) => setState(() {
+                        if (yes) {
+                          days.add(d);
+                        } else {
+                          days.remove(d);
+                        }
+                      }),
+                    ),
+                ],
+              ),
+              gap,
+              Row(
+                children: [
+                  Expanded(
+                    child: TextField(
+                      controller: from,
+                      decoration: const InputDecoration(
+                        labelText: 'From (HH:MM)',
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: TextField(
+                      controller: until,
+                      decoration: const InputDecoration(
+                        labelText: 'Until (HH:MM)',
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              gap,
+              OutlinedButton(
+                onPressed: p.loading
+                    ? null
+                    : () async {
+                        final result = await p.perform('hours', {
+                          'days': days.toList(),
+                          'from': from.text,
+                          'until': until.text,
+                        });
+                        if (!mounted) return;
+                        if (result != null)
+                          ScaffoldMessenger.of(this.context).showSnackBar(
+                            const SnackBar(
+                              content: Text('Working hours saved.'),
+                            ),
+                          );
+                        else
+                          widget.top();
+                      },
+                child: const Text('Save hours'),
+              ),
+              gap,
+            ],
+          ),
+        ],
+      );
+      final planning = Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          subheading(Icons.auto_awesome_outlined, 'Plan work'),
+          gap,
+          const Text(
+            'Choose open tasks. Pinned and unselected time slots stay fixed. Review the proposal before saving.',
+          ),
+          gap,
+          if (available.isEmpty) const Text('No matching unpinned tasks.'),
+          for (final t in available)
+            CheckboxListTile(
+              contentPadding: EdgeInsets.zero,
+              controlAffinity: ListTileControlAffinity.leading,
+              value: selected.contains(t['id']),
+              onChanged: p.loading
+                  ? null
+                  : (v) => setState(() {
+                      if (v!) {
+                        selected.add(t['id']);
+                      } else {
+                        selected.remove(t['id']);
+                      }
+                    }),
+              title: Text(t['title']),
+              subtitle: Text(
+                '${t['minutes'] == null ? 'Needs duration' : '${t['minutes']} min'} · ${t['start'] == '' ? 'Unscheduled' : t['start']}',
+              ),
+              secondary: IconButton(
+                tooltip: 'Open task',
+                icon: const Icon(Icons.chevron_right),
+                onPressed: () => widget.open(t),
+              ),
+            ),
+          gap,
+          const Divider(),
+          CheckboxListTile(
+            contentPadding: EdgeInsets.zero,
+            value: strict,
+            onChanged: (v) => setState(() => strict = v!),
+            title: const Text('Only on-time finishes'),
+          ),
+          gap,
+          Wrap(
+            spacing: 12,
+            runSpacing: 8,
+            children: [
+              FilledButton(
+                onPressed: selected.isEmpty || p.loading ? null : suggest,
+                child: Text('Suggest schedule (${selected.length})'),
+              ),
+              if (selected.isNotEmpty)
+                TextButton(
+                  onPressed: () => setState(selected.clear),
+                  child: const Text('Clear'),
+                ),
+            ],
+          ),
+        ],
+      );
+      if (proposal != null) return review();
+      return widePane(context, box)
+          ? TwoPanes(
+              wide: true,
+              showDetail: true,
+              back: () {},
+              list: calendar,
+              detail: planning,
+              ratio: .5,
+            )
+          : Column(children: [calendar, space, planning]);
+    },
+  );
+}
