@@ -1,4 +1,5 @@
 from types import SimpleNamespace
+from unittest.mock import Mock
 
 from aiva_control.certificates import create_local_certificate
 from aiva_control.config import Settings
@@ -19,6 +20,27 @@ def test_discovery_advertises_and_withdraws_on_loopback_only(tmp_path, monkeypat
     finally:
         service.stop()
     assert not service.available and service.snapshot() == []
+
+
+def test_explicit_listener_only_advertises_its_bound_adapter(tmp_path, monkeypatch):
+    selected = '192.168.5.9'
+    interfaces = [{'interface': 'Wi-Fi', 'address': '192.168.1.7'}, {'interface': 'Wi-Fi 2', 'address': selected}]
+    monkeypatch.setattr('aiva_control.discovery.local_addresses', lambda: interfaces)
+    zeroconf = Mock()
+    monkeypatch.setattr('zeroconf.Zeroconf', zeroconf)
+    monkeypatch.setattr('zeroconf.ServiceBrowser', Mock())
+    service = LanDiscovery(Settings(tmp_path, (), 'Test', host=selected, secure_cookie=True), 'test')
+    try:
+        service.start()
+        assert zeroconf.call_args.kwargs['interfaces'] == [selected]
+        advertised = zeroconf.return_value.register_service.call_args.args[0]
+        assert advertised.parsed_addresses() == [selected]
+        assert service.snapshot()[0]['addresses'] == [selected]
+    finally:
+        service.stop()
+    interfaces.pop()
+    service.start()
+    assert not service.available and zeroconf.call_count == 1
 
 
 def test_discovery_only_links_https_agents_and_forgets_withdrawn_peers(tmp_path):

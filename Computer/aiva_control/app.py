@@ -69,7 +69,7 @@ def create_app(
         settings.desktop_session_ttl_seconds,
         settings.desktop_consent_timeout_seconds,
     )
-    files = ReadOnlyFiles(settings.allowed_roots, private=settings.data_dir / '.planner')
+    files = ReadOnlyFiles(settings.allowed_roots, private=settings.data_dir)
     lan_discovery = discovery or LanDiscovery(settings, device_id)
 
     @asynccontextmanager
@@ -211,7 +211,10 @@ def create_app(
     async def discover_devices() -> dict[str, object]:
         devices = lan_discovery.snapshot()
         if not any(item.get("id") == device_id for item in devices):
-            address = "127.0.0.1" if local_only else (preferred_local_address() or "127.0.0.1")
+            address = "127.0.0.1" if local_only else settings.host
+            if address in {"0.0.0.0", "::"}:
+                address = preferred_local_address() or "127.0.0.1"
+            authority = f"[{address}]" if ":" in address else address
             devices.insert(
                 0,
                 {
@@ -220,10 +223,10 @@ def create_app(
                     "addresses": [address],
                     "port": settings.port,
                     "scheme": settings.scheme,
-                    "url": f"{settings.scheme}://{address}:{settings.port}",
+                    "url": f"{settings.scheme}://{authority}:{settings.port}",
                     "online": True,
                     "is_this_device": True,
-                    "reachable_from_phone": not local_only,
+                    "reachable_from_phone": address not in _LOOPBACK_HOSTS,
                 },
             )
         return {

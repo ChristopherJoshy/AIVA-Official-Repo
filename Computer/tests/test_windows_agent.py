@@ -16,7 +16,7 @@ def test_desktop_launch_preserves_pairing_and_stops_with_parent(tmp_path):
     with socket.socket() as listener:
         listener.bind(('127.0.0.1', 0))
         port = listener.getsockname()[1]
-    env = dict(os.environ, AIVA_DATA_DIR=str(tmp_path), AIVA_PORT=str(port), AIVA_HOST='0.0.0.0')
+    env = dict(os.environ, AIVA_DATA_DIR=str(tmp_path / 'instance'), AIVA_PORT=str(port), AIVA_HOST='0.0.0.0')
     executable = os.getenv('AIVA_TEST_AGENT')
     command = [executable] if executable else [sys.executable, '-m', 'aiva_control.windows_agent']
     root = tmp_path / 'Shared folder'
@@ -30,6 +30,7 @@ def test_desktop_launch_preserves_pairing_and_stops_with_parent(tmp_path):
             with subprocess.Popen([*command, 'local'], env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE) as process:
                 try:
                     ready = json.loads(process.stdout.readline())
+                    assert 'error' not in ready, ready.get('error')
                     assert ready['url'] == url and ready['roots'] == changes['roots']
                     assert client.get('health').json()['device_id'] == ready['id']
                     assert client.post('local/pairing/code').status_code == 403
@@ -47,12 +48,23 @@ def test_desktop_launch_preserves_pairing_and_stops_with_parent(tmp_path):
                 finally:
                     process.stdin.close()
                     try:
-                        assert process.wait(timeout=12) == 0
+                        exit_code = process.wait(timeout=12)
                     finally:
                         if process.poll() is None:
                             process.kill()
-            with pytest.raises(httpx.ConnectError):
-                client.get('health')
+                assert exit_code == 0
+        with pytest.raises(httpx.ConnectError):
+            client.get('health')
+
+
+def test_desktop_rejects_sharing_its_own_data(tmp_path):
+    private = tmp_path / 'instance'
+    tls = private / 'tls'
+    tls.mkdir(parents=True)
+    for folder in (private, tls):
+        with pytest.raises(ValueError, match='private AIVA data'):
+            windows_agent.preferences(Settings(private, (), 'Test'), {'roots': [str(folder)]})
+    assert not (private / 'windows.json').exists()
 
 
 def test_desktop_requires_private_network_and_current_certificate(tmp_path, monkeypatch):

@@ -15,7 +15,7 @@ Future<void> main() async {
   final agent = Agent(
     path: File('../dist/AIVA/AivaAgent/AivaAgent.exe').absolute.path,
     environment: {
-      'AIVA_DATA_DIR': temp.path,
+      'AIVA_DATA_DIR': temp.uri.resolve('instance').toFilePath(),
       'AIVA_PORT': '$port',
       'AIVA_ALLOWED_ROOTS': '',
     },

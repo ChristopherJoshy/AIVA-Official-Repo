@@ -97,7 +97,7 @@ On Android, use Settings to **install a CA certificate** from `local-ca.pem` (me
 
 The launcher resolves the TLS directory through the same Python installation and settings as the agent. Microsoft Store Python can redirect the data directory, so use the resolved paths printed by the certificate command. The generator refuses to overwrite a partial certificate set; recover any missing CA or key files from a protected backup before trying to refresh the server certificate.
 
-To enable file access, set `AIVA_ALLOWED_ROOTS` to one or more approved folders, separated by `;` on Windows. When unset, no folders are exposed. The file API is read-only; remote mouse and keyboard access can still interact with Windows applications as the signed-in user. For the initial phone check, use a dedicated test folder and test mouse and keyboard in Notepad.
+To enable file access, set `AIVA_ALLOWED_ROOTS` to one or more approved folders, separated by `;` on Windows. When unset, no folders are exposed. Choose folders outside the AIVA data directory. The data directory and its contents remain private even when a parent folder is shared. The file API is read-only; remote mouse and keyboard access can still interact with Windows applications as the signed-in user. For the initial phone check, use a dedicated test folder and test mouse and keyboard in Notepad.
 
 ## Security and scope
 
@@ -125,6 +125,6 @@ python -m pip install -e ".[dev,browser]"
 python tests/browser_smoke.py
 ```
 
-The test runs two isolated browser contexts against a temporary HTTPS loopback server. It trusts only the generated test key for the browser exception, and does not install a CA or change firewall rules. For another Chromium browser, set `AIVA_BROWSER` to its executable. The HTTPS integration test independently verifies the chain with the temporary CA. Neither test operates the real Windows desktop or validates an Android network.
+The test runs isolated browser contexts against a temporary HTTPS loopback server. It trusts only the generated test key for the browser exception, and does not install a CA or change firewall rules. For another Chromium browser, set `AIVA_BROWSER` to its executable. The HTTPS integration test independently verifies the chain with the temporary CA. The disconnected-screen check uses a synthetic frame and simulated session. Neither test operates the real Windows desktop or validates an Android network.
 
 Physical phone sign-off: pair and reopen the installed app after an agent restart; read a test file; approve a view-only session; then approve a new control session and click and type in Notepad. Check that denying a prompt, stopping from `/host`, locking Windows, expiring the session, and revoking the phone prevent continued viewing and input.

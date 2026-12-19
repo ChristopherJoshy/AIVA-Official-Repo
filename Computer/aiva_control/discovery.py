@@ -36,7 +36,15 @@ class LanDiscovery:
             self._available = False
             return
 
-        addresses = _preferred_addresses(local_addresses())
+        local = local_addresses()
+        try:
+            bound = ipaddress.ip_address(self.settings.host)
+        except ValueError:
+            return
+        if bound.is_unspecified:
+            addresses = _preferred_addresses(local)
+        else:
+            addresses = [item for item in local if item['address'] == str(bound)]
         packed_addresses = [ipaddress.ip_address(item["address"]).packed for item in addresses]
         if not packed_addresses:
             return

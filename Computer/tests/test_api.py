@@ -5,6 +5,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from aiva_control.app import create_app
+from aiva_control.certificates import create_local_certificate
 from aiva_control.config import Settings
 from aiva_control.desktop import ActiveDesktopSession, DesktopService
 
@@ -150,6 +151,56 @@ def test_approved_desktop_session_is_scoped_to_controller(tmp_path: Path, approv
                 headers=LOCAL_HEADERS,
             ).status_code == 204
         assert client.get("/api/v1/me").status_code == 401
+
+
+def test_discovery_fallback_uses_explicit_listener(tmp_path, monkeypatch):
+    monkeypatch.setattr('aiva_control.app.preferred_local_address', lambda: '192.168.1.2')
+    cert, key, _ = create_local_certificate(tmp_path)
+    settings = Settings(tmp_path, (), 'Test', host='192.168.5.9', tls_cert=cert, tls_key=key, secure_cookie=True)
+    with TestClient(create_app(settings, discovery=NoNetworkDiscovery())) as client:
+        result = client.get('/api/v1/devices/discover').json()
+        assert not result['discovery_available']
+        device, = result['devices']
+        assert device['addresses'] == [settings.host]
+        assert device['url'] == f'https://{settings.host}:{settings.port}'
+
+
+def test_shared_parent_excludes_instance_and_nested_roots(approved_root):
+    data = approved_root / 'instance'
+    tls = data / 'tls'
+    tls.mkdir(parents=True)
+    (tls / 'server.key').write_bytes(b'test fixture')
+    settings = Settings(data, (approved_root, data, tls), 'Test PC')
+    app = create_app(settings, discovery=NoNetworkDiscovery())
+    with TestClient(app) as client:
+        pair(client, app, ['files.read'])
+        roots = client.get('/api/v1/files/roots').json()['roots']
+        assert [item['id'] for item in roots] == ['root-1']
+        files = app.state.files
+        assert {item['name'] for item in files.browse('root-1')['entries']} == {'photos', 'notes.txt'}
+        for path in ['instance/controllers.sqlite3', 'instance/device-id', 'instance/tls/server.key']:
+            result = client.get('/api/v1/files/download', params={'root_id': 'root-1', 'path': path})
+            assert result.status_code == 404
+        assert files.resolve_download('root-1', 'notes.txt') == approved_root / 'notes.txt'
+
+
+def test_restart_retains_controller_but_not_view_session(tmp_path, approved_root):
+    app = make_app(tmp_path, approved_root, LocalApprovalDesktop())
+    with TestClient(app) as client:
+        paired = pair(client, app, ["system.read", "screen.view"])
+        session = client.post("/api/v1/desktop/session", json={"enable_control": False}).raise_for_status().json()
+        assert session["control_enabled"] is False
+        params = {"session_id": session["session_id"]}
+        assert client.get("/api/v1/desktop/snapshot", params=params).content == b"jpeg-test"
+        cookies = client.cookies
+
+    restarted = make_app(tmp_path, approved_root, LocalApprovalDesktop())
+    with TestClient(restarted, cookies=cookies) as client:
+        assert client.get("/api/v1/me").json()["id"] == paired["controller"]["id"]
+        assert client.get("/api/v1/system").status_code == 200
+        rejected = client.get("/api/v1/desktop/snapshot", params=params)
+        assert rejected.status_code == 409
+        assert rejected.json()["detail"] == "Start an approved screen session first"
 
 
 def test_lan_binding_requires_tls(tmp_path: Path, approved_root: Path) -> None:

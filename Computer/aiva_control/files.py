@@ -62,7 +62,7 @@ class ReadOnlyFiles:
             resolved = candidate.resolve(strict=True)
             resolved.relative_to(root.path)
             if self.private and resolved.is_relative_to(self.private):
-                raise ValueError('Private planner data')
+                raise ValueError('Private application data')
         except (OSError, RuntimeError, ValueError):
             raise FileAccessError("Path is missing or outside the approved folder") from None
         return candidate
@@ -98,6 +98,8 @@ class ReadOnlyFiles:
         try:
             with os.scandir(directory) as iterator:
                 for entry in iterator:
+                    if self.private and directory == self.private.parent and Path(entry.path) == self.private:
+                        continue
                     item = self._visible_entry(entry, parent)
                     if item is not None:
                         entries.append(item)

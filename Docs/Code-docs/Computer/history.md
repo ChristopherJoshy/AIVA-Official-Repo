@@ -1,5 +1,13 @@
 # Computer documentation history
 
+## 2026-12-19 — Arjuntn2005
+
+Documented platform-specific bind options, closing Linux connections and the scope of packaged loopback, HTTPS cookie and simulated view-session restart checks.
+
+Documented the explicit discovery address, installation-data sharing exclusion and browser screen interruption, expiry and cleanup behavior.
+
+Clarified discovery fallback, the snapshot timeout and strict TLS verification of server certificates.
+
 ## 2026-12-17 — Arjuntn2005
 
 Documented shared local device management, the private Windows planner, time and reminder handling, scheduling constraints, storage protection and packaging checks. The public phone API remains v1.

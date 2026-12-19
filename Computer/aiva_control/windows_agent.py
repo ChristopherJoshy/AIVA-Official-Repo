@@ -40,8 +40,8 @@ def preferences(settings: Settings, changes: dict | None = None) -> Settings:
     if changes is not None:
         if any(not root.is_absolute() or not root.is_dir() for root in roots):
             raise ValueError('Choose existing folders using their full paths.')
-        if any(root.resolve().is_relative_to((settings.data_dir / '.planner').resolve()) for root in roots):
-            raise ValueError('The private My Workflow folder cannot be shared.')
+        if any(root.resolve().is_relative_to(settings.data_dir.resolve()) for root in roots):
+            raise ValueError('The private AIVA data folder cannot be shared.')
         preferences_path.parent.mkdir(parents=True, exist_ok=True)
         with TemporaryDirectory(dir=preferences_path.parent) as temp:
             draft = Path(temp) / preferences_path.name
@@ -95,6 +95,8 @@ async def serve(settings: Settings, output) -> None:
             listener = stack.enter_context(socket.socket())
             if os.name == 'nt':
                 listener.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            elif sys.platform == 'linux':
+                listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
             try:
                 listener.bind((address, settings.port))
             except OSError as error:

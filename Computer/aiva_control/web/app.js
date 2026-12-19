@@ -11,6 +11,7 @@ const state = {
   installPrompt: null,
   desktopSession: null,
   screenTimer: null,
+  screenExpiry: null,
   framePending: false,
   frameController: null,
   screenStartGeneration: 0,
@@ -649,8 +650,13 @@ async function startScreenSession() {
     state.desktopSession = result;
     $("#screen-idle").classList.add("hidden");
     $("#screen-active").classList.remove("hidden");
-    $("#keyboard-controls").classList.toggle("hidden", !result.control_enabled);
-    $("#screen-session-status").textContent = result.control_enabled ? "Screen and control active" : "View-only session active";
+    $("#keyboard-controls").classList.add("hidden");
+    $("#screen-session-status").textContent = "Waiting for screen";
+    state.screenExpiry = setTimeout(() => {
+      if (state.desktopSession !== result) return;
+      toast("Screen session expired.");
+      stopScreenSession(false);
+    }, Math.max(0, result.expires_at * 1000 - Date.now()));
     beginScreenPolling();
     toast("Windows approved the screen session.");
   } catch (error) {
@@ -671,12 +677,33 @@ function beginScreenPolling() {
   }, 800);
 }
 
+function clearScreenFrame() {
+  if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
+  state.imageUrl = null;
+  $("#desktop-image").removeAttribute("src");
+  $("#screen-loading").classList.remove("hidden");
+  $("#keyboard-controls").classList.add("hidden");
+}
+
+function interruptScreenFrame() {
+  clearScreenFrame();
+  $("#screen-loading").textContent = "Waiting for a new frame…";
+  $("#screen-session-status").textContent = "Connection interrupted";
+}
+
 async function refreshScreenFrame() {
   if (!state.desktopSession || state.framePending) return;
   state.framePending = true;
   const sessionId = state.desktopSession.session_id;
   const controller = new AbortController();
   state.frameController = controller;
+  const deadline = setTimeout(() => {
+    if (state.frameController !== controller) return;
+    controller.abort();
+    state.frameController = null;
+    state.framePending = false;
+    interruptScreenFrame();
+  }, 3000);
   const params = new URLSearchParams({ session_id: sessionId, nonce: String(Date.now()) });
   try {
     const response = await fetch(`/api/v1/desktop/snapshot?${params}`, {
@@ -690,8 +717,9 @@ async function refreshScreenFrame() {
       if ([401, 403, 409].includes(response.status)) {
         toast(result.detail || "Screen session ended.", true);
         await stopScreenSession(false);
+        return;
       }
-      return;
+      throw new Error("Frame unavailable");
     }
     const blob = await response.blob();
     const nextUrl = URL.createObjectURL(blob);
@@ -703,11 +731,16 @@ async function refreshScreenFrame() {
     state.imageUrl = nextUrl;
     $("#desktop-image").src = nextUrl;
     $("#screen-loading").classList.add("hidden");
+    const control = state.desktopSession.control_enabled;
+    $("#keyboard-controls").classList.toggle("hidden", !control);
+    $("#screen-session-status").textContent = control ? "Screen and control active" : "View-only session active";
     if (oldUrl) URL.revokeObjectURL(oldUrl);
   } catch (_) {
-    if (!controller.signal.aborted) $("#screen-loading").classList.remove("hidden");
-  }
-  finally {
+    if (!controller.signal.aborted && state.desktopSession?.session_id === sessionId) {
+      interruptScreenFrame();
+    }
+  } finally {
+    clearTimeout(deadline);
     if (state.frameController === controller) {
       state.frameController = null;
       state.framePending = false;
@@ -722,16 +755,16 @@ async function stopScreenSession(showMessage = true) {
   state.screenStarting = false;
   clearInterval(state.screenTimer);
   state.screenTimer = null;
+  clearTimeout(state.screenExpiry);
+  state.screenExpiry = null;
   state.desktopSession = null;
   state.frameController?.abort();
   state.frameController = null;
   state.framePending = false;
-  if (state.imageUrl) URL.revokeObjectURL(state.imageUrl);
-  state.imageUrl = null;
-  $("#desktop-image").removeAttribute("src");
+  clearScreenFrame();
   $("#screen-active").classList.add("hidden");
   $("#screen-idle").classList.remove("hidden");
-  $("#screen-loading").classList.remove("hidden");
+  $("#screen-loading").textContent = "Waiting for the first frame…";
   $("#start-screen").disabled = !state.controller?.permissions.includes("screen.view");
   $("#start-screen").textContent = "Request screen access →";
   if (session || starting) {
@@ -745,7 +778,7 @@ async function stopScreenSession(showMessage = true) {
 }
 
 async function sendInput(command) {
-  if (!state.desktopSession?.control_enabled) return;
+  if (!state.imageUrl || !state.desktopSession?.control_enabled) return;
   const query = new URLSearchParams({ session_id: state.desktopSession.session_id });
   try {
     await api(`/desktop/input?${query}`, { method: "POST", body: JSON.stringify(command) });

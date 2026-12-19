@@ -2,8 +2,10 @@ import base64
 import hashlib
 import os
 import re
+import time
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from urllib.parse import urlsplit
 
 from cryptography import x509
 from cryptography.hazmat.primitives.serialization import Encoding, PublicFormat
@@ -13,10 +15,45 @@ from aiva_control.certificates import create_local_certificate
 from test_https import serve
 
 
+def check_screen_interruption(browser, url):
+    page = browser.new_page(service_workers='block')
+    image = Path(__file__).resolve().parents[1] / 'aiva_control/web/icons/aiva-192.png'
+    frame_requests = []
+
+    def simulate(route):
+        path = urlsplit(route.request.url).path
+        if path == '/api/v1/me':
+            route.fulfill(json={'permissions': ['screen.view']})
+        elif path == '/api/v1/devices/discover':
+            route.fulfill(json={'devices': []})
+        elif path == '/api/v1/desktop/session' and route.request.method == 'POST':
+            route.fulfill(json={'session_id': 'fixture', 'control_enabled': False, 'expires_at': time.time() + 7})
+        elif path == '/api/v1/desktop/snapshot':
+            frame_requests.append(route)
+            if len(frame_requests) == 1:
+                route.fulfill(path=image, content_type='image/png')
+        else:
+            route.abort()
+
+    try:
+        page.route('**/api/v1/**', simulate)
+        page.goto(url + '/#screen')
+        page.locator('#start-screen').click()
+        frame = page.locator('#desktop-image')
+        expect(frame).to_have_js_property('naturalWidth', 192)
+        expect(page.locator('#screen-session-status')).to_have_text('Connection interrupted')
+        assert len(frame_requests) > 1
+        assert frame.get_attribute('src') is None
+        expect(page.locator('#screen-active')).to_be_hidden(timeout=7000)
+        expect(page.locator('#start-screen')).to_be_enabled()
+    finally:
+        page.close()
+
+
 def run() -> None:
     with TemporaryDirectory() as directory, sync_playwright() as playwright:
-        data = Path(directory)
-        shared = data / "Approved test folder"
+        data = Path(directory) / "instance"
+        shared = Path(directory) / "Approved test folder"
         nested = shared / "Nested"
         nested.mkdir(parents=True)
         (nested / "example.txt").write_text("AIVA smoke test", encoding="utf-8")
@@ -32,6 +69,7 @@ def run() -> None:
         try:
             with serve(data, shared, *certificates) as (client, _):
                 url = str(client.base_url).rstrip("/")
+                check_screen_interruption(browser, url)
                 monitor = browser.new_page()
                 phone = browser.new_page(viewport={"width": 390, "height": 844},
                                          is_mobile=True, has_touch=True)

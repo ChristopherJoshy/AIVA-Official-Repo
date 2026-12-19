@@ -1,5 +1,13 @@
 # Computer history
 
+## 2026-12-19 — Arjuntn2005
+
+Set `SO_REUSEADDR` on the desktop helper's Linux TCP sockets before binding. Retained exclusive Windows binding. Extended the packaged loopback smoke check to relaunch immediately on the original port and reuse a saved controller. Added same-origin HTTPS cookie and simulated view-session restart regressions.
+
+Restricted desktop discovery to the bound adapter and excluded the entire AIVA instance directory from read-only shares. Clear stale browser frames on interruption and end the displayed screen session at expiry. Added overlapping-share, multi-adapter and browser regressions.
+
+Use the bound address when discovery is unavailable. Cancel stalled frame requests after three seconds and resume polling. Include the issuer key identifier on new and refreshed server certificates for strict TLS clients.
+
 ## 2026-12-17 — Arjuntn2005
 
 Windows 0.2.0 adds Devices & Access and My Workflow with adaptive Graphite navigation, local task entry, encrypted persistence, reviewed scheduling and recoverable reminders. Kept the controller API and existing access/consent paths. Added planner model, packaged pipe, folder isolation and mixed workspace regressions.
