@@ -1,0 +1,19 @@
+name: aiva_windows
+description: AIVA Connect desktop monitor for Windows
+publish_to: none
+version: 0.2.0+2
+environment:
+  sdk: '>=3.13.0 <4.0.0'
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.14.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/picar.png
+    - assets/hub.png
+    - assets/pair.png

@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>AIVA Local Session Monitor</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body>
+  <main class="shell host-shell">
+    <header class="host-header"><a class="brand" href="/"><span class="brand-mark">A</span><span><strong>AIVA</strong><small>LOCAL MONITOR</small></span></a><span class="network-pill">Windows computer</span></header>
+    <section class="card host-card">
+      <p class="eyebrow">LOCAL-ONLY SAFETY CONTROL</p>
+      <h1 class="host-title">Screen session</h1>
+      <p class="section-copy">This page works only from the Windows computer itself. Use it to check or immediately stop a remote screen session.</p>
+      <div id="host-status" class="notice notice-info" role="status">Checking session state…</div>
+      <div id="host-details" class="detail-grid hidden"></div>
+      <button id="host-stop" class="button button-danger hidden" type="button">Stop screen sharing now</button>
+      <p class="fine-print">This monitor never displays the desktop image. Sessions also expire automatically and stop when the Windows session is locked.</p>
+      <a class="host-back" href="/">Open AIVA Connect</a>
+    </section>
+    <section class="card host-card" aria-labelledby="host-pairing-title">
+      <h2 id="host-pairing-title">Phone pairing</h2>
+      <p class="section-copy">Generate a code, enter it on your phone, then review its requested access here.</p>
+      <button id="host-create-code" class="button button-primary" type="button">Create pairing code</button>
+      <p id="host-pairing-message" class="section-copy" role="status"></p>
+      <div id="host-pending"></div>
+      <h3>Paired phones</h3>
+      <div id="host-controllers"></div>
+    </section>
+  </main>
+  <script src="/static/host.js" defer></script>
+</body>
+</html>

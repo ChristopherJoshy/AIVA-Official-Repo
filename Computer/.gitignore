@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+data/
+*.sqlite3*
+*.pem
+*.key
+*.cer
+device-id
+.dart_tool/
+.flutter-plugins-dependencies
+ephemeral/
+*.spec
