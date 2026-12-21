@@ -1,6 +1,6 @@
 "use strict";
 
-const CACHE_NAME = "aiva-connect-shell-v9";
+const CACHE_NAME = "aiva-connect-shell-v10";
 const SHELL = [
   "/",
   "/static/app.css",

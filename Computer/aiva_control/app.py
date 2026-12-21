@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import math
 import secrets
 import time
 import uuid
@@ -412,6 +413,7 @@ def create_app(
             "session_id": session.session_id,
             "control_enabled": session.control_enabled,
             "expires_at": session.expires_at,
+            "expires_in_seconds": max(0, math.ceil(session.expires_at - time.time())),
         }
 
     @app.delete("/api/v1/desktop/session", status_code=204)
