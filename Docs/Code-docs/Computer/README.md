@@ -19,7 +19,7 @@ When the desktop binds an explicit address, mDNS uses that address only. If the 
 
 If mDNS is unavailable, the discovery response uses the explicit listener address. Newly issued and refreshed server certificates include the CA’s authority key identifier so strict X.509 verification works without changing trust roots. A refresh preserves the CA and server keys.
 
-On a failed frame request or a three-second snapshot timeout the reference controller clears the image and hides input controls. It can resume on a fresh frame until expiry. The browser clears the session at the grant deadline even if disconnected. On reconnect, a rejected snapshot ends polling and triggers best-effort cleanup. To verify restart invalidation, check the old session’s authenticated 409 response before that automatic stop request.
+On a failed frame request or a three-second snapshot timeout the reference controller clears the image and hides input controls. It can resume on a fresh frame until expiry. On receipt of the host response, the browser starts a timer from `expires_in_seconds` to clear the session even if disconnected. Rounding and response transit time can put that timer slightly past the host cutoff, which the agent enforces independently. A rejected snapshot ends polling and triggers best-effort cleanup. To verify restart invalidation, check the old session’s authenticated 409 response before that automatic stop request.
 
 ## Graphite presentation
 
@@ -65,4 +65,4 @@ Files are off unless explicitly configured. The agent rejects hidden paths, trav
 
 ## Evidence and limits
 
-`tests/test_https.py` exercises two real TLS server lifetimes using fresh credentials and temporary data. `tests/browser_smoke.py` uses separate desktop and phone-sized browser contexts. Native key delivery, desktop capture and consent in automated tests use isolated substitutes where necessary. Test the actual Mobile and Raspberry Pi clients against the API before claiming interoperability. No phone or hardware result is implied by the automated suite.
+`tests/test_https.py` exercises two real TLS server lifetimes using fresh credentials and temporary data. `tests/browser_smoke.py` uses separate desktop and phone-sized browser contexts and checks expiry countdowns with simulated controller clocks ahead of and behind the host. Native key delivery, desktop capture and consent in automated tests use isolated substitutes where necessary. Test the actual Mobile and Raspberry Pi clients against the API before claiming interoperability. No phone or hardware result is implied by the automated suite.

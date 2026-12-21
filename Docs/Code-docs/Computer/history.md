@@ -1,5 +1,9 @@
 # Computer documentation history
 
+## 2026-12-20 — Arjuntn2005
+
+Documented the host-reported `expires_in_seconds` screen-session field, the controller countdown and the clock-ahead/behind browser regression.
+
 ## 2026-12-19 — Arjuntn2005
 
 Documented platform-specific bind options, closing Linux connections and the scope of packaged loopback, HTTPS cookie and simulated view-session restart checks.
