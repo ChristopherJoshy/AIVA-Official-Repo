@@ -3,6 +3,7 @@ import hashlib
 import os
 import re
 import time
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
@@ -27,7 +28,7 @@ def check_screen_interruption(browser, url):
         elif path == '/api/v1/devices/discover':
             route.fulfill(json={'devices': []})
         elif path == '/api/v1/desktop/session' and route.request.method == 'POST':
-            route.fulfill(json={'session_id': 'fixture', 'control_enabled': False, 'expires_at': time.time() + 7})
+            route.fulfill(json={'session_id': 'fixture', 'control_enabled': False, 'expires_at': time.time() + 7, 'expires_in_seconds': 7})
         elif path == '/api/v1/desktop/snapshot':
             frame_requests.append(route)
             if len(frame_requests) == 1:
@@ -46,6 +47,55 @@ def check_screen_interruption(browser, url):
         assert frame.get_attribute('src') is None
         expect(page.locator('#screen-active')).to_be_hidden(timeout=7000)
         expect(page.locator('#start-screen')).to_be_enabled()
+    finally:
+        page.close()
+
+
+def check_screen_clock_skew(browser, url, clock_offset_ms):
+    page = browser.new_page(service_workers='block')
+    image = Path(__file__).resolve().parents[1] / 'aiva_control/web/icons/aiva-192.png'
+    host_time = datetime(2026, 1, 1, tzinfo=timezone.utc)
+    controller_time = host_time + timedelta(milliseconds=clock_offset_ms)
+    grant_seconds = 300
+    deleted = []
+
+    def simulate(route):
+        path = urlsplit(route.request.url).path
+        if path == '/api/v1/me':
+            route.fulfill(json={'permissions': ['screen.view']})
+        elif path == '/api/v1/devices/discover':
+            route.fulfill(json={'devices': []})
+        elif path == '/api/v1/desktop/session' and route.request.method == 'POST':
+            route.fulfill(json={
+                'session_id': 'fixture',
+                'control_enabled': False,
+                'expires_at': host_time.timestamp() + grant_seconds,
+                'expires_in_seconds': grant_seconds,
+            })
+        elif path == '/api/v1/desktop/session' and route.request.method == 'DELETE':
+            deleted.append(route.request.url)
+            route.fulfill(status=204)
+        elif path == '/api/v1/desktop/snapshot':
+            route.fulfill(path=image, content_type='image/png')
+        else:
+            route.abort()
+
+    try:
+        page.clock.install(time=controller_time - timedelta(minutes=1))
+        page.clock.pause_at(controller_time)
+        page.route('**/api/v1/**', simulate)
+        page.goto(url + '/#screen')
+        page.locator('#start-screen').click()
+        active = page.locator('#screen-active')
+        expect(page.locator('#desktop-image')).to_have_js_property('naturalWidth', 192)
+        page.clock.fast_forward(grant_seconds * 1000 - 1)
+        expect(active).to_be_visible()
+        assert not deleted
+        with page.expect_response(lambda response: response.request.method == 'DELETE' and response.status == 204):
+            page.clock.run_for(1)
+        expect(active).to_be_hidden()
+        expect(page.locator('#start-screen')).to_be_enabled()
+        assert len(deleted) == 1
     finally:
         page.close()
 
@@ -70,6 +120,8 @@ def run() -> None:
             with serve(data, shared, *certificates) as (client, _):
                 url = str(client.base_url).rstrip("/")
                 check_screen_interruption(browser, url)
+                for offset_ms in (301_000, 45_000, -600_000):
+                    check_screen_clock_skew(browser, url, offset_ms)
                 monitor = browser.new_page()
                 phone = browser.new_page(viewport={"width": 390, "height": 844},
                                          is_mobile=True, has_touch=True)
@@ -111,7 +163,7 @@ def run() -> None:
                 assert not failures, failures
                 phone.close()
                 monitor.close()
-                print("Browser smoke passed: pairing, nested folders, pagination, system, permissions and revocation")
+                print("Browser smoke passed: pairing, nested folders, pagination, system, permissions, revocation and clock-skew expiry")
         finally:
             browser.close()
 

@@ -6,7 +6,7 @@ The desktop default is loopback. Enabling Wi-Fi restarts the agent with TLS on l
 
 The helper binds TCP sockets before Uvicorn starts. Windows requires exclusive ownership. Linux allows address reuse after shutdown so a closing connection does not block the next agent; an active listener still prevents a competing launch.
 
-Desktop discovery advertises only the address validated for the HTTPS listener. File listings and downloads exclude the installation data directory, even through an approved ancestor. The controller clears a disconnected screen image and disables input until it receives another frame within the grant period. The agent enforces expiry independently.
+Desktop discovery advertises only the address validated for the HTTPS listener. File listings and downloads exclude the installation data directory, even through an approved ancestor. The controller clears a disconnected screen image and disables input until it receives another frame within the grant period. The browser schedules its deadline from the server-reported remaining duration, and the agent enforces expiry independently.
 
 The Flutter dashboard owns session and pairing state. `graphite.dart` supplies the shared Windows theme, status strip and responsive layout components. `picar.dart` sends local view coordinates through Dart FFI to the runner's `picar.cpp`. Direct3D 11 draws the embedded PiCar-X mesh into a Flutter external texture on demand. The viewer has no agent or robot connection. `settings.dart` owns the in-progress form and folder list; the dashboard keeps that widget keyed as alerts appear and the window resizes.
 

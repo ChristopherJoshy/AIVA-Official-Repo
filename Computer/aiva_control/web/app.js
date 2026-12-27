@@ -656,7 +656,7 @@ async function startScreenSession() {
       if (state.desktopSession !== result) return;
       toast("Screen session expired.");
       stopScreenSession(false);
-    }, Math.max(0, result.expires_at * 1000 - Date.now()));
+    }, Math.max(0, result.expires_in_seconds * 1000));
     beginScreenPolling();
     toast("Windows approved the screen session.");
   } catch (error) {

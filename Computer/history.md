@@ -1,5 +1,9 @@
 # Computer history
 
+## 2026-12-20 — Arjuntn2005
+
+Returned the host-computed remaining screen-session duration as `expires_in_seconds` and based the web controller countdown on it instead of comparing the host timestamp with the controller clock. Added API and browser regressions for clocks ahead and behind the host.
+
 ## 2026-12-19 — Arjuntn2005
 
 Set `SO_REUSEADDR` on the desktop helper's Linux TCP sockets before binding. Retained exclusive Windows binding. Extended the packaged loopback smoke check to relaunch immediately on the original port and reuse a saved controller. Added same-origin HTTPS cookie and simulated view-session restart regressions.

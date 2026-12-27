@@ -1,3 +1,5 @@
+import time
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -201,6 +203,22 @@ def test_restart_retains_controller_but_not_view_session(tmp_path, approved_root
         rejected = client.get("/api/v1/desktop/snapshot", params=params)
         assert rejected.status_code == 409
         assert rejected.json()["detail"] == "Start an approved screen session first"
+
+
+def test_desktop_session_reports_remaining_seconds(tmp_path, approved_root):
+    desktop = LocalApprovalDesktop()
+    app = make_app(tmp_path, approved_root, desktop)
+    with TestClient(app) as client:
+        pair(client, app, ["screen.view"])
+        started = client.post("/api/v1/desktop/session", json={"enable_control": False}).raise_for_status().json()
+        assert started["expires_at"] > time.time()
+        assert desktop.ttl_seconds - 1 <= started["expires_in_seconds"] <= desktop.ttl_seconds
+        remaining_expiry = time.time() + 42
+        desktop._active = replace(desktop._active, expires_at=remaining_expiry)
+        resumed = client.post("/api/v1/desktop/session", json={"enable_control": False}).raise_for_status().json()
+        assert resumed["session_id"] == started["session_id"]
+        assert resumed["expires_at"] == remaining_expiry
+        assert 41 <= resumed["expires_in_seconds"] <= 42
 
 
 def test_lan_binding_requires_tls(tmp_path: Path, approved_root: Path) -> None:
