@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AIVA Connect — Launcher</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+html {
+  scroll-behavior: smooth;
+}
+
+.launcher-main {
+  padding-bottom: clamp(24px, 4vw, 40px);
+}
+
+.hero {
+  padding-top: clamp(24px, 5vw, 56px);
+  padding-bottom: clamp(32px, 5vw, 56px);
+}
+
+.hero-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(12px, 2vw, 24px);
+  row-gap: clamp(20px, 3vw, 28px);
+  align-items: start;
+}
+
+.hero-copy {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.hero-copy .title {
+  max-width: 10ch;
+}
+
+.hero-copy .lead {
+  max-width: 46ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+.hero-figure {
+  grid-column: 2 / -1;
+  justify-self: end;
+  width: clamp(210px, 58vw, 360px);
+  margin: 0;
+}
+
+.hero-plate {
+  padding: 10px 10px 8px;
+  border: var(--rule-hair) solid var(--rule);
+  background: #0A0A0A;
+}
+
+.hero-plate figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  padding-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: #B8B8B8;
+}
+
+.hero-stats {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  border-top: var(--rule-hair) solid var(--rule);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.hero-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: var(--sp-3) var(--sp-2) var(--sp-3) 0;
+}
+
+.hero-stat + .hero-stat {
+  padding-left: var(--sp-3);
+  border-left: var(--rule-hair) solid var(--rule);
+}
+
+.hero-stat__value {
+  font-family: var(--font-mono);
+  font-size: var(--text-20);
+  font-weight: 700;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.hero-stat__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.3;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.index-section {
+  padding-bottom: clamp(24px, 4vw, 40px);
+}
+
+.section-top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-4);
+  flex-wrap: wrap;
+  padding-bottom: var(--sp-4);
+  border-bottom: var(--rule-strong) solid var(--text);
+}
+
+.section-top__copy {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.section-title {
+  font-size: var(--type-subhead);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.section-note {
+  max-width: 44ch;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.screen-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.screen-row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-block: clamp(24px, 4vw, 36px);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.screen-head {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr);
+  column-gap: var(--sp-3);
+  row-gap: var(--sp-3);
+  align-items: start;
+}
+
+.screen-index {
+  padding-top: 5px;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.screen-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.screen-titleline {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.screen-title {
+  font-size: clamp(1.5rem, 1.25rem + 1vw, 2rem);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.screen-file {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+}
+
+.screen-desc {
+  max-width: 62ch;
+  font-size: var(--text-14);
+  line-height: 1.5;
+  color: var(--secondary);
+}
+
+.screen-open {
+  grid-column: 2;
+  justify-self: start;
+  min-height: 48px;
+  padding-inline: var(--sp-4);
+  text-decoration: none;
+}
+
+.screen-open .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.state-links {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--sp-2);
+}
+
+.state-link {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2px;
+  min-height: 56px;
+  padding: var(--sp-2) var(--sp-3);
+  border: var(--rule-hair) solid var(--rule);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--text);
+  text-decoration: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-linear),
+    border-color var(--dur-fast) var(--ease-linear);
+}
+
+.state-link:hover {
+  border-color: var(--text);
+  background: var(--raised);
+}
+
+.state-link__name {
+  font-size: var(--text-14);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.005em;
+  overflow-wrap: anywhere;
+}
+
+.state-link__hash {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 500;
+  line-height: 1.25;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.state-link--default {
+  border-color: var(--secondary);
+}
+
+.state-link--default .state-link__hash {
+  color: var(--secondary);
+}
+
+.launcher-footer {
+  border-top: var(--rule-strong) solid var(--text);
+  padding-top: var(--sp-6);
+  padding-bottom: calc(var(--sp-8) + env(safe-area-inset-bottom));
+}
+
+.footer-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.footer-note {
+  max-width: 52ch;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.footer-meta {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: right;
+}
+
+@media (min-width: 600px) {
+  .hero-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: clamp(16px, 3vw, 28px);
+  }
+
+  .hero-copy {
+    grid-column: 1 / span 4;
+  }
+
+  .hero-figure {
+    grid-column: 5 / span 4;
+    width: 100%;
+  }
+
+  .screen-head {
+    grid-template-columns: 44px minmax(0, 1fr) auto;
+    column-gap: var(--sp-4);
+  }
+
+  .screen-open {
+    grid-column: 3;
+    justify-self: end;
+  }
+
+  .state-links {
+    padding-left: calc(44px + var(--sp-4));
+  }
+}
+
+@media (min-width: 820px) {
+  .hero-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 3vw, 36px);
+  }
+
+  .hero-copy {
+    grid-column: 1 / span 6;
+    align-self: center;
+  }
+
+  .hero-figure {
+    grid-column: 8 / span 5;
+  }
+
+  .hero-stats {
+    margin-top: var(--sp-2);
+  }
+
+  .state-links {
+    padding-left: calc(44px + var(--sp-4));
+  }
+}
+
+@media (max-width: 379px) {
+  .state-links {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .footer-meta {
+    text-align: left;
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="app" id="top">
+  <header class="masthead">
+    <div class="frame masthead__inner">
+      <a class="brand" href="index.html" aria-label="AIVA Connect launcher">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/><rect x="13" y="5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="6" height="6" fill="currentColor"/></svg>
+        <span class="brand__word">AIVA</span>
+        <span class="brand__sub">CONNECT</span>
+      </a>
+      <span class="masthead__meta mono">LAUNCHER / MOBILE UI</span>
+    </div>
+  </header>
+
+  <main class="launcher-main">
+    <section class="hero" aria-labelledby="launcher-title">
+      <div class="frame hero-grid">
+        <div class="hero-copy">
+          <span class="eyebrow">DESIGN / MOBILE / AIVA CONNECT</span>
+          <h1 class="title" id="launcher-title">AIVA Connect.</h1>
+          <p class="lead">A monochrome mobile UI for phone-to-phone screen sharing, control, read-only files, and on-device assistance over local Wi-Fi.</p>
+          <div class="hero-actions">
+            <a class="btn btn--solid btn--lg" href="start.html">Open Start <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="btn btn--lg" href="host.html">Open Host</a>
+            <a class="btn btn--lg" href="remote.html">Open Remote</a>
+          </div>
+        </div>
+
+        <figure class="hero-figure">
+          <div class="hero-plate">
+            <div class="robot-viewer" data-robot-viewer>
+              <div class="robot-viewer__card">
+                <div class="robot-viewer__face robot-viewer__face--front">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="Wheeled robot model with a camera, distance sensor, and four wheels." draggable="false">
+                </div>
+                <div class="robot-viewer__face robot-viewer__face--back" aria-hidden="true">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="" draggable="false">
+                </div>
+              </div>
+              <output class="robot-viewer__angle" data-robot-angle>000°</output>
+            </div>
+            <figcaption><span>ROBOT MODEL</span><span>AIVA / 01</span><span class="robot-viewer__hint">DRAG TO ROTATE 360°</span></figcaption>
+          </div>
+        </figure>
+
+        <div class="hero-stats" aria-label="Launcher summary">
+          <div class="hero-stat"><span class="hero-stat__value">08</span><span class="hero-stat__label">Screens</span></div>
+          <div class="hero-stat"><span class="hero-stat__value">56</span><span class="hero-stat__label">State views</span></div>
+          <div class="hero-stat"><span class="hero-stat__value">01</span><span class="hero-stat__label">Script</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="index-section" aria-labelledby="screens-title">
+      <div class="frame">
+        <div class="section-top">
+          <div class="section-top__copy">
+            <span class="eyebrow">SCREEN INDEX</span>
+            <h2 class="section-title" id="screens-title">Eight screens, every state.</h2>
+          </div>
+          <p class="section-note">Open a screen or jump straight to a state. Each link targets a standalone HTML file; states switch with CSS only.</p>
+        </div>
+
+        <div class="screen-list">
+          <article class="screen-row" id="screen-start">
+            <div class="screen-head">
+              <span class="screen-index">01</span>
+              <div class="screen-info">
+                <div class="screen-titleline"><h3 class="screen-title">Start</h3><span class="screen-file">start.html</span></div>
+                <p class="screen-desc">Wi-Fi readout, 360° draggable robot plate, and Host or Control role rows. Roles stay locked until Wi-Fi and local-network checks pass.</p>
+              </div>
+              <a class="btn btn--solid screen-open" href="start.html">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="state-links" aria-label="Start states">
+              <a class="state-link state-link--default" href="start.html#default"><span class="state-link__name">Default</span><span class="state-link__hash">#default</span></a>
+              <a class="state-link" href="start.html#loading"><span class="state-link__name">Loading</span><span class="state-link__hash">#loading</span></a>
+              <a class="state-link" href="start.html#empty"><span class="state-link__name">Empty</span><span class="state-link__hash">#empty</span></a>
+              <a class="state-link" href="start.html#error"><span class="state-link__name">Error</span><span class="state-link__hash">#error</span></a>
+              <a class="state-link" href="start.html#offline"><span class="state-link__name">Offline</span><span class="state-link__hash">#offline</span></a>
+              <a class="state-link" href="start.html#permission"><span class="state-link__name">Permission</span><span class="state-link__hash">#permission</span></a>
+            </div>
+          </article>
+
+          <article class="screen-row" id="screen-host">
+            <div class="screen-head">
+              <span class="screen-index">02</span>
+              <div class="screen-info">
+                <div class="screen-titleline"><h3 class="screen-title">Host</h3><span class="screen-file">host.html</span></div>
+                <p class="screen-desc">Persistent sharing rail, eight empty code slots, least-privilege permissions, and an always-reachable Stop sharing dock.</p>
+              </div>
+              <a class="btn btn--solid screen-open" href="host.html">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="state-links" aria-label="Host states">
+              <a class="state-link state-link--default" href="host.html#default"><span class="state-link__name">Default</span><span class="state-link__hash">#default</span></a>
+              <a class="state-link" href="host.html#loading"><span class="state-link__name">Loading</span><span class="state-link__hash">#loading</span></a>
+              <a class="state-link" href="host.html#empty"><span class="state-link__name">Empty</span><span class="state-link__hash">#empty</span></a>
+              <a class="state-link" href="host.html#error"><span class="state-link__name">Error</span><span class="state-link__hash">#error</span></a>
+              <a class="state-link" href="host.html#offline"><span class="state-link__name">Offline</span><span class="state-link__hash">#offline</span></a>
+              <a class="state-link" href="host.html#permission"><span class="state-link__name">Permission</span><span class="state-link__hash">#permission</span></a>
+              <a class="state-link" href="host.html#viewing"><span class="state-link__name">Being viewed</span><span class="state-link__hash">#viewing</span></a>
+              <a class="state-link" href="host.html#controlled"><span class="state-link__name">Being controlled</span><span class="state-link__hash">#controlled</span></a>
+            </div>
+          </article>
+
+          <article class="screen-row" id="screen-consent">
+            <div class="screen-head">
+              <span class="screen-index">03</span>
+              <div class="screen-info">
+                <div class="screen-titleline"><h3 class="screen-title">Consent sheet</h3><span class="screen-file">consent.html</span></div>
+                <p class="screen-desc">Bottom sheet over an inert Host context with requesting device, requested permissions, Decline, Approve once, and time limits.</p>
+              </div>
+              <a class="btn btn--solid screen-open" href="consent.html">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="state-links" aria-label="Consent states">
+              <a class="state-link state-link--default" href="consent.html#default"><span class="state-link__name">Default</span><span class="state-link__hash">#default</span></a>
+              <a class="state-link" href="consent.html#loading"><span class="state-link__name">Loading</span><span class="state-link__hash">#loading</span></a>
+              <a class="state-link" href="consent.html#empty"><span class="state-link__name">Empty</span><span class="state-link__hash">#empty</span></a>
+              <a class="state-link" href="consent.html#error"><span class="state-link__name">Error</span><span class="state-link__hash">#error</span></a>
+              <a class="state-link" href="consent.html#offline"><span class="state-link__name">Offline</span><span class="state-link__hash">#offline</span></a>
+              <a class="state-link" href="consent.html#permission"><span class="state-link__name">Permission</span><span class="state-link__hash">#permission</span></a>
+            </div>
+          </article>
+
+          <article class="screen-row" id="screen-nearby">
+            <div class="screen-head">
+              <span class="screen-index">04</span>
+              <div class="screen-info">
+                <div class="screen-titleline"><h3 class="screen-title">Nearby</h3><span class="screen-file">nearby.html</span></div>
+                <p class="screen-desc">Network strip, refresh, 8-digit code entry, and nearby results. No devices are invented when none are found.</p>
+              </div>
+              <a class="btn btn--solid screen-open" href="nearby.html">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="state-links" aria-label="Nearby states">
+              <a class="state-link state-link--default" href="nearby.html#default"><span class="state-link__name">Default</span><span class="state-link__hash">#default</span></a>
+              <a class="state-link" href="nearby.html#loading"><span class="state-link__name">Loading</span><span class="state-link__hash">#loading</span></a>
+              <a class="state-link" href="nearby.html#empty"><span class="state-link__name">Empty</span><span class="state-link__hash">#empty</span></a>
+              <a class="state-link" href="nearby.html#error"><span class="state-link__name">Error</span><span class="state-link__hash">#error</span></a>
+              <a class="state-link" href="nearby.html#offline"><span class="state-link__name">Offline</span><span class="state-link__hash">#offline</span></a>
+              <a class="state-link" href="nearby.html#permission"><span class="state-link__name">Permission</span><span class="state-link__hash">#permission</span></a>
+            </div>
+          </article>
+
+          <article class="screen-row" id="screen-remote">
+            <div class="screen-head">
+              <span class="screen-index">05</span>
+              <div class="screen-info">
+                <div class="screen-titleline"><h3 class="screen-title">Remote</h3><span class="screen-file">remote.html</span></div>
+                <p class="screen-desc">Full-bleed stage, session banner, pointer, input console, view-only mode, and a frozen connection-lost state with every input disabled.</p>
+              </div>
+              <a class="btn btn--solid screen-open" href="remote.html">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="state-links" aria-label="Remote states">
+              <a class="state-link state-link--default" href="remote.html#default"><span class="state-link__name">Default</span><span class="state-link__hash">#default</span></a>
+              <a class="state-link" href="remote.html#loading"><span class="state-link__name">Loading</span><span class="state-link__hash">#loading</span></a>
+              <a class="state-link" href="remote.html#empty"><span class="state-link__name">Empty</span><span class="state-link__hash">#empty</span></a>
+              <a class="state-link" href="remote.html#error"><span class="state-link__name">Error</span><span class="state-link__hash">#error</span></a>
+              <a class="state-link" href="remote.html#offline"><span class="state-link__name">Offline</span><span class="state-link__hash">#offline</span></a>
+              <a class="state-link" href="remote.html#permission"><span class="state-link__name">Permission</span><span class="state-link__hash">#permission</span></a>
+              <a class="state-link" href="remote.html#view"><span class="state-link__name">View only</span><span class="state-link__hash">#view</span></a>
+              <a class="state-link" href="remote.html#lost"><span class="state-link__name">Connection lost</span><span class="state-link__hash">#lost</span></a>
+            </div>
+          </article>
+
+          <article class="screen-row" id="screen-files">
+            <div class="screen-head">
+              <span class="screen-index">06</span>
+              <div class="screen-info">
+                <div class="screen-titleline"><h3 class="screen-title">Files</h3><span class="screen-file">files.html</span></div>
+                <p class="screen-desc">Read-only session context, breadcrumb, approved folders, and honest empty states. Upload, delete, and rename are never offered.</p>
+              </div>
+              <a class="btn btn--solid screen-open" href="files.html">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="state-links" aria-label="Files states">
+              <a class="state-link state-link--default" href="files.html#default"><span class="state-link__name">Default</span><span class="state-link__hash">#default</span></a>
+              <a class="state-link" href="files.html#loading"><span class="state-link__name">Loading</span><span class="state-link__hash">#loading</span></a>
+              <a class="state-link" href="files.html#empty"><span class="state-link__name">Empty</span><span class="state-link__hash">#empty</span></a>
+              <a class="state-link" href="files.html#error"><span class="state-link__name">Error</span><span class="state-link__hash">#error</span></a>
+              <a class="state-link" href="files.html#offline"><span class="state-link__name">Offline</span><span class="state-link__hash">#offline</span></a>
+              <a class="state-link" href="files.html#permission"><span class="state-link__name">Permission</span><span class="state-link__hash">#permission</span></a>
+              <a class="state-link" href="files.html#no-folders"><span class="state-link__name">No folders</span><span class="state-link__hash">#no-folders</span></a>
+            </div>
+          </article>
+
+          <article class="screen-row" id="screen-assistant">
+            <div class="screen-head">
+              <span class="screen-index">07</span>
+              <div class="screen-info">
+                <div class="screen-titleline"><h3 class="screen-title">Assistant</h3><span class="screen-file">assistant.html</span></div>
+                <p class="screen-desc">On-device model status, command field, and proposed-step gate with per-step Approve and Skip, including a disabled loading skeleton.</p>
+              </div>
+              <a class="btn btn--solid screen-open" href="assistant.html">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="state-links" aria-label="Assistant states">
+              <a class="state-link state-link--default" href="assistant.html#default"><span class="state-link__name">Default</span><span class="state-link__hash">#default</span></a>
+              <a class="state-link" href="assistant.html#loading"><span class="state-link__name">Loading</span><span class="state-link__hash">#loading</span></a>
+              <a class="state-link" href="assistant.html#empty"><span class="state-link__name">Empty</span><span class="state-link__hash">#empty</span></a>
+              <a class="state-link" href="assistant.html#error"><span class="state-link__name">Error</span><span class="state-link__hash">#error</span></a>
+              <a class="state-link" href="assistant.html#offline"><span class="state-link__name">Offline</span><span class="state-link__hash">#offline</span></a>
+              <a class="state-link" href="assistant.html#permission"><span class="state-link__name">Permission</span><span class="state-link__hash">#permission</span></a>
+              <a class="state-link" href="assistant.html#model-loading"><span class="state-link__name">Model loading</span><span class="state-link__hash">#model-loading</span></a>
+              <a class="state-link" href="assistant.html#model-unavailable"><span class="state-link__name">Model unavailable</span><span class="state-link__hash">#model-unavailable</span></a>
+            </div>
+          </article>
+
+          <article class="screen-row" id="screen-settings">
+            <div class="screen-head">
+              <span class="screen-index">08</span>
+              <div class="screen-info">
+                <div class="screen-titleline"><h3 class="screen-title">Settings</h3><span class="screen-file">settings.html</span></div>
+                <p class="screen-desc">Device name, network status, permissions summary, remembered devices, and a Forget confirmation dialog.</p>
+              </div>
+              <a class="btn btn--solid screen-open" href="settings.html">Open <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            </div>
+            <div class="state-links" aria-label="Settings states">
+              <a class="state-link state-link--default" href="settings.html#default"><span class="state-link__name">Default</span><span class="state-link__hash">#default</span></a>
+              <a class="state-link" href="settings.html#loading"><span class="state-link__name">Loading</span><span class="state-link__hash">#loading</span></a>
+              <a class="state-link" href="settings.html#empty"><span class="state-link__name">Empty</span><span class="state-link__hash">#empty</span></a>
+              <a class="state-link" href="settings.html#error"><span class="state-link__name">Error</span><span class="state-link__hash">#error</span></a>
+              <a class="state-link" href="settings.html#offline"><span class="state-link__name">Offline</span><span class="state-link__hash">#offline</span></a>
+              <a class="state-link" href="settings.html#permission"><span class="state-link__name">Permission</span><span class="state-link__hash">#permission</span></a>
+              <a class="state-link" href="settings.html#forget"><span class="state-link__name">Forget confirmation</span><span class="state-link__hash">#forget</span></a>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="launcher-footer">
+    <div class="frame footer-row">
+      <p class="footer-note">AIVA Connect mobile UI. Monochrome, system fonts, CSS-only states, and reduced-motion support. Follows the system color theme.</p>
+      <p class="footer-meta mono">Design / Mobile<br>AIVA-Connect</p>
+    </div>
+  </footer>
+</div>
+<script src="assets/robot-viewer.js" defer></script>
+</body>
+</html>

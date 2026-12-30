@@ -1,0 +1,598 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AIVA Connect — Consent</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+body {
+  overflow: hidden;
+}
+
+.consent-stage {
+  position: relative;
+  min-height: 100svh;
+  background: var(--bg);
+}
+
+.consent-context {
+  min-height: 100svh;
+  pointer-events: none;
+  user-select: none;
+}
+
+.context-rail {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-top: var(--sp-3);
+  padding-bottom: var(--sp-3);
+  border-top: var(--rule-hair) solid var(--rule);
+  border-bottom: var(--rule-hair) solid var(--rule);
+  background: var(--surface);
+}
+
+.context-lead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.context-body {
+  padding-top: clamp(20px, 4vw, 36px);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+}
+
+.context-body .title {
+  max-width: 12ch;
+}
+
+.context-block {
+  padding: clamp(16px, 3vw, 24px);
+  border: var(--rule-hair) solid var(--rule);
+  border-top: var(--rule-strong) solid var(--text);
+  background: var(--surface);
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.context-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.context-dock {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  padding-top: var(--sp-3);
+  padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+}
+
+.scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgb(10 10 10 / 0.78);
+}
+
+.sheet-states {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 30;
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  pointer-events: none;
+}
+
+.sheet-states > .state {
+  display: none;
+  width: 100%;
+  max-width: 600px;
+  padding-left: max(0px, env(safe-area-inset-left));
+  padding-right: max(0px, env(safe-area-inset-right));
+  pointer-events: auto;
+}
+
+.sheet-states > .state:target {
+  display: block;
+}
+
+.sheet-states > .state--default {
+  display: block;
+}
+
+.sheet-states > .state:target ~ .state--default {
+  display: none;
+}
+
+.sheet {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  max-height: 94svh;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: clamp(16px, 4vw, 24px) clamp(16px, 4vw, 24px) calc(clamp(16px, 4vw, 24px) + env(safe-area-inset-bottom));
+  background: var(--bg);
+  color: var(--text);
+  border-top: var(--rule-strong) solid var(--text);
+  box-shadow: 0 -1px 0 var(--rule);
+}
+
+.sheet__head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.sheet__topline {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.sheet__title {
+  font-size: var(--type-subhead);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.sheet__lead {
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.requester {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: center;
+  padding: var(--sp-3);
+  border: var(--rule-hair) solid var(--rule);
+  background: var(--surface);
+}
+
+.requester__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--rule-hair) solid var(--secondary);
+}
+
+.requester__name {
+  margin-top: 3px;
+  font-size: var(--text-16);
+  font-weight: 800;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+
+.requester__meta {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.req-list {
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.req {
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr) auto;
+  align-items: start;
+  column-gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.req__mark {
+  width: 10px;
+  height: 10px;
+  margin-top: 5px;
+  border: 2px solid var(--text);
+  background: var(--text);
+  transform: rotate(45deg);
+}
+
+.req__title {
+  display: block;
+  font-size: var(--text-16);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.req__desc {
+  display: block;
+  margin-top: 2px;
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--secondary);
+}
+
+.req__stamp {
+  align-self: start;
+  margin-top: 1px;
+}
+
+.sheet__trust {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--sp-3);
+  padding-left: var(--sp-3);
+  border-left: var(--rule-strong) solid var(--text);
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.sheet__trust strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.sheet__actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.limit-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+}
+
+.limit-options {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-2);
+}
+
+.limit-options .btn {
+  padding-inline: var(--sp-2);
+}
+
+.sheet__single {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.sheet__state-body {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-4);
+  padding-block: var(--sp-2);
+}
+
+.sheet__state-body .dither-box {
+  width: 72px;
+  height: 72px;
+  padding: 6px;
+}
+
+.sheet__state-title {
+  font-size: var(--text-16);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.sheet__state-text {
+  margin-top: 4px;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.sheet .btn[disabled] {
+  border-style: dashed;
+  color: var(--muted);
+  border-color: var(--rule);
+  background: transparent;
+}
+
+@media (min-width: 600px) {
+  .sheet-states > .state {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+
+  .sheet {
+    border-left: var(--rule-hair) solid var(--text);
+    border-right: var(--rule-hair) solid var(--text);
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9c5-4.5 13-4.5 18 0M6.5 12.5c3.2-2.8 7.8-2.8 11 0M10 16c1.2-1 2.8-1 4 0"/><rect x="11" y="19" width="2" height="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+</svg>
+
+<div class="consent-stage">
+  <div class="consent-context" aria-hidden="true" inert>
+    <header class="masthead">
+      <div class="frame masthead__inner">
+        <span class="brand">
+          <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/><rect x="13" y="5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="6" height="6" fill="currentColor"/></svg>
+          <span class="brand__word">AIVA</span>
+          <span class="brand__sub">CONNECT</span>
+        </span>
+        <span class="masthead__meta mono">02 / HOST</span>
+      </div>
+    </header>
+
+    <div class="frame context-rail">
+      <span class="context-lead"><span class="glyph glyph--wait"></span> Sharing · Request pending</span>
+      <span class="stamp stamp--dashed">Not active yet</span>
+    </div>
+
+    <div class="frame context-body">
+      <span class="eyebrow">HOST / THIS PHONE</span>
+      <h2 class="title">Sharing is ready.</h2>
+
+      <div class="context-block">
+        <span class="eyebrow">PAIRING CODE</span>
+        <div class="code-grid">
+          <span class="code-cell">—</span><span class="code-cell">—</span><span class="code-cell">—</span><span class="code-cell">—</span><span class="code-cell">—</span><span class="code-cell">—</span><span class="code-cell">—</span><span class="code-cell">—</span>
+        </div>
+        <div class="context-row">
+          <span class="stamp">View offered</span>
+          <span class="stamp stamp--dashed">Control off</span>
+          <span class="stamp stamp--dashed">Files off</span>
+        </div>
+      </div>
+
+      <div class="context-dock">
+        <span class="btn btn--solid btn--lg btn--strong">Stop sharing</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="scrim" aria-hidden="true"></div>
+
+  <div class="states sheet-states">
+    <main class="state sheet-state" id="loading">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="consent-title-loading" aria-busy="true">
+        <div class="sheet__head">
+          <div class="sheet__topline">
+            <span class="eyebrow">ACCESS REQUEST / THIS PHONE</span>
+            <span class="stamp stamp--dashed">Checking</span>
+          </div>
+          <h1 class="sheet__title" id="consent-title-loading">Checking request</h1>
+          <p class="sheet__lead">Verifying the requesting phone and the permissions it asked for.</p>
+        </div>
+
+        <div class="sheet__state-body">
+          <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+          <div>
+            <p class="sheet__state-title">Checking request details…</p>
+            <p class="sheet__state-text">Nothing is shared while this request is being checked.</p>
+          </div>
+        </div>
+
+        <div class="sheet__actions">
+          <button class="btn btn--solid btn--lg btn--block" type="button" disabled>Approve once</button>
+          <div class="limit-group">
+            <span class="eyebrow">Approve for a time limit</span>
+            <div class="limit-options">
+              <button class="btn" type="button" aria-label="Approve for 5 minutes" disabled>5 min</button>
+              <button class="btn" type="button" aria-label="Approve for 15 minutes" disabled>15 min</button>
+              <button class="btn" type="button" aria-label="Approve for 30 minutes" disabled>30 min</button>
+            </div>
+          </div>
+          <button class="btn btn--block" type="button" disabled>Decline</button>
+        </div>
+      </section>
+    </main>
+
+    <main class="state sheet-state" id="empty">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="consent-title-empty">
+        <div class="sheet__head">
+          <div class="sheet__topline">
+            <span class="eyebrow">ACCESS REQUEST / THIS PHONE</span>
+            <span class="stamp">No request</span>
+          </div>
+          <h1 class="sheet__title" id="consent-title-empty">No pending request</h1>
+          <p class="sheet__lead">A request appears here when a phone on this Wi-Fi asks for access. You review it before anything is shared.</p>
+        </div>
+
+        <div class="sheet__state-body">
+          <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+          <div>
+            <p class="sheet__state-title">Nothing is waiting for an answer</p>
+            <p class="sheet__state-text">Nothing is being viewed or controlled from this request.</p>
+          </div>
+        </div>
+
+        <div class="sheet__trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Control is never granted without your approval here.</strong> Access expires automatically and can be stopped from either phone.</p>
+        </div>
+
+        <div class="sheet__single">
+          <a class="btn btn--solid btn--lg btn--block" href="host.html">Back to Host</a>
+        </div>
+      </section>
+    </main>
+
+    <main class="state sheet-state" id="error">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="consent-title-error">
+        <div class="sheet__head">
+          <div class="sheet__topline">
+            <span class="eyebrow">ACCESS REQUEST / THIS PHONE</span>
+            <span class="stamp stamp--dashed">Unavailable</span>
+          </div>
+          <h1 class="sheet__title" id="consent-title-error">Request no longer available</h1>
+          <p class="sheet__lead">This request expired or was cancelled before it could be reviewed. Nothing was shared.</p>
+        </div>
+
+        <div class="notice" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-device"/></svg>
+          <div class="notice__body">
+            <p class="notice__title">No approval was recorded</p>
+            <p class="notice__text">A new request needs a new answer on this phone.</p>
+          </div>
+        </div>
+
+        <div class="sheet__trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Control is never granted without your approval here.</strong> Access expires automatically and can be stopped from either phone.</p>
+        </div>
+
+        <div class="sheet__single">
+          <a class="btn btn--solid btn--lg btn--block" href="host.html">Back to Host</a>
+        </div>
+      </section>
+    </main>
+
+    <main class="state sheet-state" id="offline">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="consent-title-offline">
+        <div class="sheet__head">
+          <div class="sheet__topline">
+            <span class="eyebrow">ACCESS REQUEST / THIS PHONE</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> No Wi-Fi</span>
+          </div>
+          <h1 class="sheet__title" id="consent-title-offline">Request cancelled</h1>
+          <p class="sheet__lead">Wi-Fi disconnected before you answered. Nothing is shared, and the request can no longer be approved.</p>
+        </div>
+
+        <div class="notice" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>
+          <div class="notice__body">
+            <p class="notice__title">No connection to the requesting phone</p>
+            <p class="notice__text">Reconnect to Wi-Fi on both phones before a new request can arrive.</p>
+          </div>
+        </div>
+
+        <div class="sheet__trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Control is never granted without your approval here.</strong> Access expires automatically and can be stopped from either phone.</p>
+        </div>
+
+        <div class="sheet__single">
+          <a class="btn btn--solid btn--lg btn--block" href="host.html">Back to Host</a>
+        </div>
+      </section>
+    </main>
+
+    <main class="state sheet-state" id="permission">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="consent-title-permission">
+        <div class="sheet__head">
+          <div class="sheet__topline">
+            <span class="eyebrow">ACCESS REQUEST / THIS PHONE</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Permission needed</span>
+          </div>
+          <h1 class="sheet__title" id="consent-title-permission">Screen capture is off</h1>
+          <p class="sheet__lead">This request asks to view this phone, but Screen capture permission is off. The request cannot be approved until it is allowed in system settings.</p>
+        </div>
+
+        <div class="notice" role="alert">
+          <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+          <div class="notice__body">
+            <p class="notice__title">Nothing was approved</p>
+            <p class="notice__text">Allow Screen capture and Local Network access in system settings, then ask the other phone to request again.</p>
+          </div>
+        </div>
+
+        <div class="sheet__trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Control is never granted without your approval here.</strong> Access expires automatically and can be stopped from either phone.</p>
+        </div>
+
+        <div class="sheet__single">
+          <a class="btn btn--solid btn--lg btn--block" href="host.html">Back to Host</a>
+        </div>
+      </section>
+    </main>
+
+    <main class="state state--default sheet-state" id="default">
+      <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="consent-title-default">
+        <div class="sheet__head">
+          <div class="sheet__topline">
+            <span class="eyebrow">ACCESS REQUEST / THIS PHONE</span>
+            <span class="stamp"><span class="glyph glyph--diamond"></span> Approval required</span>
+          </div>
+          <h1 class="sheet__title" id="consent-title-default">Access request</h1>
+          <p class="sheet__lead">A phone on this Wi-Fi is asking to use this phone. Review what it wants before you answer.</p>
+        </div>
+
+        <div class="requester">
+          <span class="requester__icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg></span>
+          <div>
+            <span class="eyebrow">REQUESTING DEVICE</span>
+            <p class="requester__name">Device name unavailable</p>
+            <p class="requester__meta">Connection active on this Wi-Fi · name is supplied by the requesting phone</p>
+          </div>
+        </div>
+
+        <ul class="req-list" aria-label="Permissions requested">
+          <li class="req">
+            <span class="req__mark" aria-hidden="true"></span>
+            <span><span class="req__title">View</span><span class="req__desc">See this phone’s screen in real time.</span></span>
+            <span class="stamp req__stamp">Requested</span>
+          </li>
+          <li class="req">
+            <span class="req__mark" aria-hidden="true"></span>
+            <span><span class="req__title">Control</span><span class="req__desc">Tap, type, and press Back, Home, or Recents on this phone.</span></span>
+            <span class="stamp req__stamp">Requested</span>
+          </li>
+          <li class="req">
+            <span class="req__mark" aria-hidden="true"></span>
+            <span><span class="req__title">Files</span><span class="req__desc">Browse and download approved folders only. Read-only.</span></span>
+            <span class="stamp req__stamp">Requested</span>
+          </li>
+        </ul>
+
+        <div class="sheet__trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Nothing starts until you approve.</strong> Control is never granted without your approval here. Access ends automatically and can be stopped from either phone at any time.</p>
+        </div>
+
+        <div class="sheet__actions">
+          <button class="btn btn--solid btn--lg btn--block" type="button">Approve once</button>
+          <div class="limit-group">
+            <span class="eyebrow">Approve for a time limit</span>
+            <div class="limit-options">
+              <button class="btn" type="button" aria-label="Approve for 5 minutes">5 min</button>
+              <button class="btn" type="button" aria-label="Approve for 15 minutes">15 min</button>
+              <button class="btn" type="button" aria-label="Approve for 30 minutes">30 min</button>
+            </div>
+          </div>
+          <button class="btn btn--block" type="button">Decline</button>
+        </div>
+      </section>
+    </main>
+  </div>
+</div>
+</body>
+</html>

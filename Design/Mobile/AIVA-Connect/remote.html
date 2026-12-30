@@ -1,0 +1,811 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AIVA Connect — Remote</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+body {
+  overflow: hidden;
+}
+
+.remote {
+  --bar-h: 60px;
+  --console-h: 184px;
+  position: relative;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.remote-bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 25;
+  padding-top: env(safe-area-inset-top);
+  background: var(--bg);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.remote-bar__inner {
+  width: 100%;
+  max-width: var(--content-max);
+  min-height: 60px;
+  margin-inline: auto;
+  padding: 6px max(12px, env(safe-area-inset-right)) 6px max(12px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2);
+}
+
+.remote-bar__lead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.remote-bar__mode {
+  flex: none;
+}
+
+.remote-bar__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.remote-bar__state {
+  font-size: var(--text-14);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.remote-end {
+  flex: none;
+  min-height: var(--tap);
+  padding: 0 10px;
+  gap: 6px;
+  font-size: var(--text-12);
+}
+
+.remote-end .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.remote-bar .stamp--view {
+  border-width: var(--rule-strong);
+  padding-inline: 10px;
+  min-height: 28px;
+}
+
+.stage {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.stage__empty {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--bar-h) + env(safe-area-inset-top));
+  bottom: calc(var(--console-h) + env(safe-area-inset-bottom));
+  z-index: 2;
+  padding: var(--sp-4);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-4);
+  text-align: center;
+}
+
+.remote--view .stage__empty {
+  bottom: calc(128px + env(safe-area-inset-bottom));
+}
+
+.stage__dither-box {
+  width: clamp(116px, 31vw, 196px);
+  aspect-ratio: 1;
+  padding: 10px;
+  border: var(--rule-hair) solid var(--rule);
+  background: var(--surface);
+}
+
+.stage__dither-box > .dither {
+  width: 100%;
+  height: 100%;
+  --dither-ink: var(--muted);
+}
+
+.remote--lost .stage__dither-box {
+  border-width: 3px;
+  border-style: double;
+  border-color: var(--text);
+  padding: 12px;
+}
+
+.stage__status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.stage__status--alert {
+  padding: var(--sp-4) var(--sp-5);
+  border: var(--rule-strong) solid var(--text);
+  background: var(--bg);
+}
+
+.stage__title {
+  font-size: var(--type-subhead);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.stage__text {
+  max-width: 38ch;
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.stage__actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--sp-2);
+  margin-top: var(--sp-1);
+}
+
+.pointer {
+  position: absolute;
+  left: var(--pointer-x, 74%);
+  top: var(--pointer-y, 36%);
+  z-index: 4;
+  width: clamp(46px, 9vw, 64px);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.pointer svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.console {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding-top: 10px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.console__inner {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-2);
+}
+
+.modes {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+
+.keys {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--sp-1);
+}
+
+.mode-btn,
+.key-btn {
+  min-height: var(--tap);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 4px 6px;
+  border: var(--rule-hair) solid var(--rule);
+  border-radius: var(--radius-1);
+  background: var(--surface);
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  -webkit-tap-highlight-color: transparent;
+  transition:
+    background-color var(--dur-fast) var(--ease-linear),
+    color var(--dur-fast) var(--ease-linear),
+    border-color var(--dur-fast) var(--ease-linear);
+}
+
+.mode-btn .icon,
+.key-btn .icon {
+  width: 18px;
+  height: 18px;
+}
+
+.mode-btn:hover,
+.key-btn:hover {
+  border-color: var(--text);
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+}
+
+.mode-btn:disabled,
+.key-btn:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+  border-color: var(--rule);
+  color: var(--muted);
+  background: transparent;
+}
+
+.mode-btn[aria-pressed="true"]:disabled {
+  border: var(--rule-strong) solid var(--text);
+  background: var(--raised);
+  color: var(--text);
+}
+
+.text-send {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--sp-1);
+}
+
+.text-send .input {
+  min-height: var(--tap);
+  padding: 8px 12px;
+  border-color: var(--rule);
+  background: var(--surface);
+  font-family: var(--font-sans);
+  font-size: var(--text-16);
+  font-weight: 500;
+}
+
+.text-send .input::placeholder {
+  font-family: var(--font-sans);
+}
+
+.text-send .input:disabled {
+  border-style: dashed;
+  background: transparent;
+}
+
+.text-send .btn {
+  min-height: var(--tap);
+  padding-inline: 12px;
+  gap: 6px;
+  font-size: var(--text-12);
+}
+
+.view-bar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding-top: var(--sp-3);
+  padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.view-bar__inner {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding-left: max(12px, env(safe-area-inset-left));
+  padding-right: max(12px, env(safe-area-inset-right));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-4);
+}
+
+.view-bar__copy {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.view-bar__text {
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--secondary);
+}
+
+.view-bar .icon {
+  flex: none;
+}
+
+@media (max-width: 379px) {
+  .remote-bar__state {
+    font-size: var(--text-12);
+  }
+
+  .mode-btn {
+    font-size: 10px;
+    gap: 3px;
+  }
+
+  .mode-btn .icon {
+    width: 16px;
+    height: 16px;
+  }
+}
+
+@media (min-width: 820px) {
+  .remote {
+    --console-h: 72px;
+  }
+
+  .remote-bar__inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .console__inner {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 3fr) minmax(0, 4fr);
+    align-items: center;
+    gap: var(--sp-2);
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .view-bar__inner {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .pointer {
+    width: 64px;
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 20 5 3Z"/></symbol>
+  <symbol id="i-hold" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" fill="currentColor" stroke="none"/><path d="M3 8V3h5M21 8V3h-5M3 16v5h5M21 16v5h-5"/></symbol>
+  <symbol id="i-drag" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2l-3 3M12 2l3 3M12 22l-3-3M12 22l3-3M2 12l3-3M2 12l3 3M22 12l-3-3M22 12l-3 3"/></symbol>
+  <symbol id="i-scroll" viewBox="0 0 24 24"><path d="M12 3v18M8 7l4-4 4 4M8 17l4 4 4-4"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M20 12H5M11 6l-6 6 6 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></symbol>
+  <symbol id="i-recents" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18"/><path d="M8 8h8M8 12h8M8 16h5"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8-8-2Z"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9c5-4.5 13-4.5 18 0M6.5 12.5c3.2-2.8 7.8-2.8 11 0M10 16c1.2-1 2.8-1 4 0"/><rect x="11" y="19" width="2" height="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3l10 18H2L12 3Z"/><path d="M12 9v5M12 17v1"/></symbol>
+</svg>
+
+<div class="app">
+  <div class="states">
+    <main class="state remote" id="loading" aria-busy="true">
+      <h1 class="sr-only">Remote screen — establishing session</h1>
+      <header class="remote-bar">
+        <div class="remote-bar__inner">
+          <div class="remote-bar__lead">
+            <span class="remote-bar__mode"><span class="stamp stamp--dashed">Session</span></span>
+            <div class="remote-bar__copy"><span class="eyebrow">REMOTE</span><strong class="remote-bar__state">Establishing</strong></div>
+          </div>
+          <a class="btn remote-end" href="nearby.html" aria-label="End session"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> End</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Streamed remote screen">
+        <div class="stage__empty">
+          <div class="stage__dither-box" aria-hidden="true"><span class="dither dither--lg"></span></div>
+          <div class="stage__status" role="status" aria-live="polite">
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Connecting</span>
+            <h2 class="stage__title">Establishing session</h2>
+            <p class="stage__text">Waiting for the controlled phone to begin sending frames. Input stays disabled until the first frame arrives.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="console" aria-label="Remote input controls">
+        <div class="console__inner">
+          <div class="modes" role="group" aria-label="Pointer action">
+            <button class="mode-btn" type="button" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Tap</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-hold"/></svg> Hold</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg> Drag</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg> Scroll</button>
+          </div>
+          <div class="keys" role="group" aria-label="Remote navigation keys">
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-recents"/></svg> Recents</button>
+          </div>
+          <div class="text-send">
+            <label class="sr-only" for="remote-text-loading">Text to send</label>
+            <input class="input" id="remote-text-loading" type="text" placeholder="Type text to send" autocomplete="off" disabled>
+            <button class="btn btn--solid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Send</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <main class="state remote" id="empty">
+      <h1 class="sr-only">Remote screen — no frame received yet</h1>
+      <header class="remote-bar">
+        <div class="remote-bar__inner">
+          <div class="remote-bar__lead">
+            <span class="remote-bar__mode"><span class="stamp stamp--solid">Control</span></span>
+            <div class="remote-bar__copy"><span class="eyebrow">SESSION</span><strong class="remote-bar__state">No frame yet</strong></div>
+          </div>
+          <a class="btn remote-end" href="nearby.html" aria-label="End session"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> End</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Streamed remote screen">
+        <div class="stage__empty">
+          <div class="stage__dither-box" aria-hidden="true"><span class="dither dither--lg"></span></div>
+          <div class="stage__status" role="status" aria-live="polite">
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Empty</span>
+            <h2 class="stage__title">No frame received</h2>
+            <p class="stage__text">The session is connected, but the controlled phone has not sent a screen frame yet. Input stays disabled until the first frame arrives.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="console" aria-label="Remote input controls">
+        <div class="console__inner">
+          <div class="modes" role="group" aria-label="Pointer action">
+            <button class="mode-btn" type="button" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Tap</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-hold"/></svg> Hold</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg> Drag</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg> Scroll</button>
+          </div>
+          <div class="keys" role="group" aria-label="Remote navigation keys">
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-recents"/></svg> Recents</button>
+          </div>
+          <div class="text-send">
+            <label class="sr-only" for="remote-text-empty">Text to send</label>
+            <input class="input" id="remote-text-empty" type="text" placeholder="Type text to send" autocomplete="off" disabled>
+            <button class="btn btn--solid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Send</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <main class="state remote" id="error">
+      <h1 class="sr-only">Remote screen — stream error</h1>
+      <header class="remote-bar">
+        <div class="remote-bar__inner">
+          <div class="remote-bar__lead">
+            <span class="remote-bar__mode"><span class="stamp stamp--solid">Control</span></span>
+            <div class="remote-bar__copy"><span class="eyebrow">SESSION</span><strong class="remote-bar__state">Stream error</strong></div>
+          </div>
+          <a class="btn remote-end" href="nearby.html" aria-label="End session"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> End</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Streamed remote screen">
+        <div class="stage__empty">
+          <div class="stage__dither-box" aria-hidden="true"><span class="dither dither--lg"></span></div>
+          <div class="stage__status stage__status--alert" role="alert">
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Stream stopped</span>
+            <h2 class="stage__title">Frames unavailable</h2>
+            <p class="stage__text">The session stopped because frames could not be delivered. Input is disabled. Reconnect to start a new session with fresh approval.</p>
+            <div class="stage__actions">
+              <a class="btn btn--solid" href="remote.html#loading">Reconnect</a>
+              <a class="btn" href="nearby.html">Leave session</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <footer class="console" aria-label="Remote input controls">
+        <div class="console__inner">
+          <div class="modes" role="group" aria-label="Pointer action">
+            <button class="mode-btn" type="button" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Tap</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-hold"/></svg> Hold</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg> Drag</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg> Scroll</button>
+          </div>
+          <div class="keys" role="group" aria-label="Remote navigation keys">
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-recents"/></svg> Recents</button>
+          </div>
+          <div class="text-send">
+            <label class="sr-only" for="remote-text-error">Text to send</label>
+            <input class="input" id="remote-text-error" type="text" placeholder="Type text to send" autocomplete="off" disabled>
+            <button class="btn btn--solid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Send</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <main class="state remote" id="offline">
+      <h1 class="sr-only">Remote screen — offline connection lost</h1>
+      <header class="remote-bar">
+        <div class="remote-bar__inner">
+          <div class="remote-bar__lead">
+            <span class="remote-bar__mode"><span class="stamp stamp--solid">Control</span></span>
+            <div class="remote-bar__copy"><span class="eyebrow">SESSION</span><strong class="remote-bar__state">Connection lost</strong></div>
+          </div>
+          <a class="btn remote-end" href="nearby.html" aria-label="End session"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> End</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Streamed remote screen — frozen">
+        <div class="stage__empty">
+          <div class="stage__dither-box" aria-hidden="true"><span class="dither dither--lg"></span></div>
+          <div class="stage__status stage__status--alert" role="alert" aria-live="assertive">
+            <span class="stamp"><span class="glyph glyph--off"></span> No Wi-Fi</span>
+            <h2 class="stage__title">Connection lost</h2>
+            <p class="stage__text">Wi-Fi disconnected on this phone, so frames stopped arriving. The last frame is frozen and all input is disabled until a new frame arrives.</p>
+          </div>
+        </div>
+
+        <div class="pointer" role="img" aria-label="Remote pointer frozen" style="--pointer-x: 76%; --pointer-y: 34%;">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 2v12M32 50v12M2 32h12M50 32h12" fill="none" stroke="#0A0A0A" stroke-width="6"/>
+            <path d="M32 2v12M32 50v12M2 32h12M50 32h12" fill="none" stroke="#F5F5F5" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="9" fill="none" stroke="#0A0A0A" stroke-width="6"/>
+            <circle cx="32" cy="32" r="9" fill="none" stroke="#F5F5F5" stroke-width="2.5"/>
+            <path d="M32 27l15 20-9-2-6 9-2-27Z" fill="#F5F5F5" stroke="#0A0A0A" stroke-width="2.5"/>
+          </svg>
+        </div>
+      </section>
+
+      <footer class="console" aria-label="Remote input controls">
+        <div class="console__inner">
+          <div class="modes" role="group" aria-label="Pointer action">
+            <button class="mode-btn" type="button" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Tap</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-hold"/></svg> Hold</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg> Drag</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg> Scroll</button>
+          </div>
+          <div class="keys" role="group" aria-label="Remote navigation keys">
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-recents"/></svg> Recents</button>
+          </div>
+          <div class="text-send">
+            <label class="sr-only" for="remote-text-offline">Text to send</label>
+            <input class="input" id="remote-text-offline" type="text" placeholder="Type text to send" autocomplete="off" disabled>
+            <button class="btn btn--solid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Send</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <main class="state remote" id="permission">
+      <h1 class="sr-only">Remote screen — screen capture permission needed</h1>
+      <header class="remote-bar">
+        <div class="remote-bar__inner">
+          <div class="remote-bar__lead">
+            <span class="remote-bar__mode"><span class="stamp stamp--solid">Control</span></span>
+            <div class="remote-bar__copy"><span class="eyebrow">SESSION</span><strong class="remote-bar__state">Permission needed</strong></div>
+          </div>
+          <a class="btn remote-end" href="nearby.html" aria-label="End session"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> End</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Streamed remote screen">
+        <div class="stage__empty">
+          <div class="stage__dither-box" aria-hidden="true"><span class="dither dither--lg"></span></div>
+          <div class="stage__status stage__status--alert" role="alert">
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Permission needed</span>
+            <h2 class="stage__title">Screen capture is off</h2>
+            <p class="stage__text">The controlled phone has not allowed screen capture, so no frames can arrive. Input stays disabled. The host must allow it in system settings before a new session starts.</p>
+          </div>
+        </div>
+      </section>
+
+      <footer class="console" aria-label="Remote input controls">
+        <div class="console__inner">
+          <div class="modes" role="group" aria-label="Pointer action">
+            <button class="mode-btn" type="button" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Tap</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-hold"/></svg> Hold</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg> Drag</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg> Scroll</button>
+          </div>
+          <div class="keys" role="group" aria-label="Remote navigation keys">
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-recents"/></svg> Recents</button>
+          </div>
+          <div class="text-send">
+            <label class="sr-only" for="remote-text-permission">Text to send</label>
+            <input class="input" id="remote-text-permission" type="text" placeholder="Type text to send" autocomplete="off" disabled>
+            <button class="btn btn--solid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Send</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <main class="state remote remote--view" id="view">
+      <h1 class="sr-only">Remote screen — view only</h1>
+      <header class="remote-bar">
+        <div class="remote-bar__inner">
+          <div class="remote-bar__lead">
+            <span class="remote-bar__mode"><span class="stamp stamp--view"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg> View</span></span>
+            <div class="remote-bar__copy"><span class="eyebrow">SESSION</span><strong class="remote-bar__state">Waiting for frame</strong></div>
+          </div>
+          <a class="btn remote-end" href="nearby.html" aria-label="End session"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> End</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Streamed remote screen in view-only mode">
+        <div class="stage__empty">
+          <div class="stage__dither-box" aria-hidden="true"><span class="dither dither--lg"></span></div>
+          <div class="stage__status" role="status" aria-live="polite">
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Waiting</span>
+            <h2 class="stage__title">Waiting for first frame</h2>
+            <p class="stage__text">The remote screen appears here when the first frame arrives. This session is view only, so no pointer or input controls are available.</p>
+          </div>
+        </div>
+      </section>
+
+      <div class="view-bar" role="note" aria-label="View-only session">
+        <div class="view-bar__inner">
+          <div class="view-bar__copy">
+            <span class="eyebrow">VIEW ONLY</span>
+            <p class="view-bar__text">Tap, typing, and navigation keys are disabled for this session. Ask the host for Control to interact.</p>
+          </div>
+          <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+        </div>
+      </div>
+    </main>
+
+    <main class="state remote remote--lost" id="lost">
+      <h1 class="sr-only">Remote screen — connection lost</h1>
+      <header class="remote-bar">
+        <div class="remote-bar__inner">
+          <div class="remote-bar__lead">
+            <span class="remote-bar__mode"><span class="stamp stamp--solid">Control</span></span>
+            <div class="remote-bar__copy"><span class="eyebrow">SESSION</span><strong class="remote-bar__state">Connection lost</strong></div>
+          </div>
+          <a class="btn remote-end" href="nearby.html" aria-label="End session"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> End</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Streamed remote screen — frozen">
+        <div class="stage__empty">
+          <div class="stage__dither-box" aria-hidden="true"><span class="dither dither--lg"></span></div>
+          <div class="stage__status stage__status--alert" role="alert" aria-live="assertive">
+            <span class="stamp"><span class="glyph glyph--off"></span> Frozen</span>
+            <h2 class="stage__title">Connection lost</h2>
+            <p class="stage__text">No new frames are arriving. The last frame is frozen and all input is disabled until a new frame arrives.</p>
+          </div>
+        </div>
+
+        <div class="pointer" role="img" aria-label="Remote pointer frozen" style="--pointer-x: 74%; --pointer-y: 34%;">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 2v12M32 50v12M2 32h12M50 32h12" fill="none" stroke="#0A0A0A" stroke-width="6"/>
+            <path d="M32 2v12M32 50v12M2 32h12M50 32h12" fill="none" stroke="#F5F5F5" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="9" fill="none" stroke="#0A0A0A" stroke-width="6"/>
+            <circle cx="32" cy="32" r="9" fill="none" stroke="#F5F5F5" stroke-width="2.5"/>
+            <path d="M32 27l15 20-9-2-6 9-2-27Z" fill="#F5F5F5" stroke="#0A0A0A" stroke-width="2.5"/>
+          </svg>
+        </div>
+      </section>
+
+      <footer class="console" aria-label="Remote input controls">
+        <div class="console__inner">
+          <div class="modes" role="group" aria-label="Pointer action">
+            <button class="mode-btn" type="button" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Tap</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-hold"/></svg> Hold</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg> Drag</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg> Scroll</button>
+          </div>
+          <div class="keys" role="group" aria-label="Remote navigation keys">
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-recents"/></svg> Recents</button>
+          </div>
+          <div class="text-send">
+            <label class="sr-only" for="remote-text-lost">Text to send</label>
+            <input class="input" id="remote-text-lost" type="text" placeholder="Type text to send" autocomplete="off" disabled>
+            <button class="btn btn--solid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Send</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+
+    <main class="state state--default remote" id="default">
+      <h1 class="sr-only">Remote screen — control mode waiting for first frame</h1>
+      <header class="remote-bar">
+        <div class="remote-bar__inner">
+          <div class="remote-bar__lead">
+            <span class="remote-bar__mode"><span class="stamp stamp--solid">Control</span></span>
+            <div class="remote-bar__copy"><span class="eyebrow">SESSION</span><strong class="remote-bar__state">Waiting for frame</strong></div>
+          </div>
+          <a class="btn remote-end" href="nearby.html" aria-label="End session"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> End</a>
+        </div>
+      </header>
+
+      <section class="stage" aria-label="Streamed remote screen">
+        <div class="stage__empty">
+          <div class="stage__dither-box" aria-hidden="true"><span class="dither dither--lg"></span></div>
+          <div class="stage__status" role="status" aria-live="polite">
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Waiting</span>
+            <h2 class="stage__title">Waiting for first frame</h2>
+            <p class="stage__text">The remote screen appears here when the first frame arrives. Tap, Hold, Drag, Scroll, text, and keys stay disabled until then.</p>
+          </div>
+        </div>
+
+        <div class="pointer" role="img" aria-label="Remote pointer" style="--pointer-x: 76%; --pointer-y: 34%;">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 2v12M32 50v12M2 32h12M50 32h12" fill="none" stroke="#0A0A0A" stroke-width="6"/>
+            <path d="M32 2v12M32 50v12M2 32h12M50 32h12" fill="none" stroke="#F5F5F5" stroke-width="2.5"/>
+            <circle cx="32" cy="32" r="9" fill="none" stroke="#0A0A0A" stroke-width="6"/>
+            <circle cx="32" cy="32" r="9" fill="none" stroke="#F5F5F5" stroke-width="2.5"/>
+            <path d="M32 27l15 20-9-2-6 9-2-27Z" fill="#F5F5F5" stroke="#0A0A0A" stroke-width="2.5"/>
+          </svg>
+        </div>
+      </section>
+
+      <footer class="console" aria-label="Remote input controls">
+        <div class="console__inner">
+          <div class="modes" role="group" aria-label="Pointer action">
+            <button class="mode-btn" type="button" aria-pressed="true" disabled><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Tap</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-hold"/></svg> Hold</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-drag"/></svg> Drag</button>
+            <button class="mode-btn" type="button" aria-pressed="false" disabled><svg class="icon" aria-hidden="true"><use href="#i-scroll"/></svg> Scroll</button>
+          </div>
+          <div class="keys" role="group" aria-label="Remote navigation keys">
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-back"/></svg> Back</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg> Home</button>
+            <button class="key-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-recents"/></svg> Recents</button>
+          </div>
+          <div class="text-send">
+            <label class="sr-only" for="remote-text-default">Text to send</label>
+            <input class="input" id="remote-text-default" type="text" placeholder="Type text to send" autocomplete="off" disabled>
+            <button class="btn btn--solid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg> Send</button>
+          </div>
+        </div>
+      </footer>
+    </main>
+  </div>
+</div>
+</body>
+</html>

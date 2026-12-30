@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AIVA Connect — Files</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+.files-main {
+  padding-top: clamp(20px, 4vw, 36px);
+  padding-bottom: clamp(48px, 8vw, 88px);
+}
+
+.files-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(12px, 2vw, 24px);
+  row-gap: var(--stack-gap);
+}
+
+.files-intro {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.files-intro__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.files-intro .title {
+  max-width: 12ch;
+}
+
+.files-panel {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: clamp(16px, 3vw, 24px);
+  border: var(--rule-hair) solid var(--rule);
+  border-top: var(--rule-strong) solid var(--text);
+  background: var(--surface);
+}
+
+.crumbs {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.crumbs ol {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  margin: 0;
+}
+
+.crumbs li {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+
+.crumbs li + li::before {
+  content: "/";
+  padding-inline: var(--sp-2);
+  color: var(--muted);
+}
+
+.crumbs a {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--tap);
+  color: var(--secondary);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.crumbs [aria-current="page"] {
+  color: var(--text);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.panel-head__title {
+  font-size: var(--text-16);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+}
+
+.file-empty {
+  padding-block: var(--sp-3) var(--sp-5);
+}
+
+.file-empty .dither-box {
+  width: 72px;
+  height: 72px;
+  padding: 6px;
+}
+
+.file-state {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding-block: var(--sp-3) var(--sp-2);
+}
+
+.file-state .notice {
+  background: var(--bg);
+}
+
+.file-state__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.files-side {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.readonly-facts {
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.readonly-fact {
+  display: grid;
+  grid-template-columns: 108px minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: start;
+  padding-block: var(--sp-3);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.readonly-fact__label {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.07em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.readonly-fact__value {
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.readonly-fact__value strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.denied-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+@media (min-width: 600px) {
+  .files-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 820px) {
+  .files-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 3vw, 32px);
+  }
+
+  .files-panel {
+    grid-column: 1 / span 8;
+  }
+
+  .files-side {
+    grid-column: 9 / span 4;
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 20 5 3Z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3V6Z"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12M7 10l5 5 5-5M4 20h16"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9c5-4.5 13-4.5 18 0M6.5 12.5c3.2-2.8 7.8-2.8 11 0M10 16c1.2-1 2.8-1 4 0"/><rect x="11" y="19" width="2" height="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="masthead">
+    <div class="frame masthead__inner">
+      <a class="brand" href="start.html" aria-label="AIVA Connect start">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/><rect x="13" y="5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="6" height="6" fill="currentColor"/></svg>
+        <span class="brand__word">AIVA</span>
+        <span class="brand__sub">CONNECT</span>
+      </a>
+      <span class="masthead__meta mono">05 / FILES</span>
+    </div>
+  </header>
+
+  <nav class="session-nav" aria-label="Session">
+    <div class="frame session-nav__inner">
+      <a class="session-tab" href="remote.html"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Remote</a>
+      <a class="session-tab" href="files.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg> Files</a>
+      <a class="session-tab" href="assistant.html"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Assistant</a>
+    </div>
+  </nav>
+
+  <div class="states">
+    <main class="state files-main" id="loading" aria-busy="true">
+      <div class="frame files-grid">
+        <header class="files-intro">
+          <span class="eyebrow">CONTROL / READ-ONLY FILES</span>
+          <div class="files-intro__row">
+            <h1 class="title">Approved files.</h1>
+            <span class="stamp stamp--solid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg> Read &amp; download only</span>
+          </div>
+          <p class="lead">Browse folders the host has approved and download copies to this phone.</p>
+        </header>
+
+        <section class="files-panel" aria-label="Approved files" aria-busy="true">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol><li><span aria-current="page">Approved files</span></li></ol>
+          </nav>
+          <div class="panel-head">
+            <span class="eyebrow">APPROVED FOLDERS</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Loading</span>
+          </div>
+          <div class="empty-block file-empty" role="status" aria-live="polite">
+            <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+            <div class="empty-block__body">
+              <p class="empty-block__title">Loading approved files…</p>
+              <p class="copy">Fetching the folders the host has approved for this session. Nothing can be changed while loading.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="files-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <p><strong>Read and download only.</strong> Upload, delete, and rename are unavailable from this phone.</p>
+          </div>
+          <div>
+            <div class="readonly-facts">
+              <div class="readonly-fact"><span class="readonly-fact__label">Allowed</span><span class="readonly-fact__value"><strong>Browse and download</strong> from host-approved folders.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Unavailable</span><span class="readonly-fact__value">Upload, delete, and rename are never offered here.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Approval</span><span class="readonly-fact__value">The host must approve Files for this session.</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state files-main" id="empty">
+      <div class="frame files-grid">
+        <header class="files-intro">
+          <span class="eyebrow">CONTROL / READ-ONLY FILES</span>
+          <div class="files-intro__row">
+            <h1 class="title">No files.</h1>
+            <span class="stamp stamp--solid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg> Read &amp; download only</span>
+          </div>
+          <p class="lead">There are no approved folders or files to show for this session yet.</p>
+        </header>
+
+        <section class="files-panel" aria-label="Approved files">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol><li><span aria-current="page">Approved files</span></li></ol>
+          </nav>
+          <div class="panel-head">
+            <span class="eyebrow">APPROVED FOLDERS</span>
+            <span class="stamp">Empty</span>
+          </div>
+          <div class="empty-block file-empty" role="status">
+            <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+            <div class="empty-block__body">
+              <p class="empty-block__title">No files to show</p>
+              <p class="copy">The host has not shared any files with this session. Files appear here only after the host approves them, and they can only be downloaded.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="files-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <p><strong>Read and download only.</strong> Upload, delete, and rename are unavailable from this phone.</p>
+          </div>
+          <div class="readonly-facts" aria-label="File permissions">
+            <div class="readonly-fact"><span class="readonly-fact__label">Allowed</span><span class="readonly-fact__value"><strong>Browse and download</strong> from host-approved folders.</span></div>
+            <div class="readonly-fact"><span class="readonly-fact__label">Unavailable</span><span class="readonly-fact__value">Upload, delete, and rename are never offered here.</span></div>
+            <div class="readonly-fact"><span class="readonly-fact__label">Approval</span><span class="readonly-fact__value">The host must approve Files for this session.</span></div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state files-main" id="error">
+      <div class="frame files-grid">
+        <header class="files-intro">
+          <span class="eyebrow">CONTROL / READ-ONLY FILES</span>
+          <div class="files-intro__row">
+            <h1 class="title">Approved files.</h1>
+            <span class="stamp stamp--solid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg> Read &amp; download only</span>
+          </div>
+          <p class="lead">Browse folders the host has approved and download copies to this phone.</p>
+        </header>
+
+        <section class="files-panel" aria-label="Approved files">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol><li><span aria-current="page">Approved files</span></li></ol>
+          </nav>
+          <div class="panel-head">
+            <span class="eyebrow">APPROVED FOLDERS</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Load error</span>
+          </div>
+          <div class="file-state" role="alert">
+            <div class="notice">
+              <svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Couldn’t load this folder</p>
+                <p class="notice__text">The approved file list did not load. Check the connection to the host, then try again.</p>
+              </div>
+            </div>
+            <div class="file-state__actions">
+              <button class="btn btn--solid" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Try again</button>
+            </div>
+          </div>
+        </section>
+
+        <aside class="files-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <p><strong>Read and download only.</strong> Upload, delete, and rename are unavailable from this phone.</p>
+          </div>
+          <div>
+            <div class="readonly-facts">
+              <div class="readonly-fact"><span class="readonly-fact__label">Allowed</span><span class="readonly-fact__value"><strong>Browse and download</strong> from host-approved folders.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Unavailable</span><span class="readonly-fact__value">Upload, delete, and rename are never offered here.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Approval</span><span class="readonly-fact__value">The host must approve Files for this session.</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state files-main" id="offline">
+      <div class="frame files-grid">
+        <header class="files-intro">
+          <span class="eyebrow">CONTROL / READ-ONLY FILES</span>
+          <div class="files-intro__row">
+            <h1 class="title">Approved files.</h1>
+            <span class="stamp stamp--solid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg> Read &amp; download only</span>
+          </div>
+          <p class="lead">Browse folders the host has approved and download copies to this phone.</p>
+        </header>
+
+        <section class="files-panel" aria-label="Approved files">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol><li><span aria-current="page">Approved files</span></li></ol>
+          </nav>
+          <div class="panel-head">
+            <span class="eyebrow">APPROVED FOLDERS</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> No Wi-Fi</span>
+          </div>
+          <div class="file-state" role="alert">
+            <div class="notice">
+              <svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Wi-Fi disconnected</p>
+                <p class="notice__text">Reconnect to the same Wi-Fi as the host to browse approved folders and download files. Nothing can be downloaded while offline.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="files-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <p><strong>Read and download only.</strong> Upload, delete, and rename are unavailable from this phone.</p>
+          </div>
+          <div>
+            <div class="readonly-facts">
+              <div class="readonly-fact"><span class="readonly-fact__label">Allowed</span><span class="readonly-fact__value"><strong>Browse and download</strong> from host-approved folders.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Unavailable</span><span class="readonly-fact__value">Upload, delete, and rename are never offered here.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Approval</span><span class="readonly-fact__value">The host must approve Files for this session.</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state files-main" id="permission">
+      <div class="frame files-grid">
+        <header class="files-intro">
+          <span class="eyebrow">CONTROL / READ-ONLY FILES</span>
+          <div class="files-intro__row">
+            <h1 class="title">Approved files.</h1>
+            <span class="stamp stamp--solid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg> Read &amp; download only</span>
+          </div>
+          <p class="lead">Browse folders the host has approved and download copies to this phone.</p>
+        </header>
+
+        <section class="files-panel" aria-label="Approved files">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol><li><span aria-current="page">Approved files</span></li></ol>
+          </nav>
+          <div class="panel-head">
+            <span class="eyebrow">APPROVED FOLDERS</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Permission missing</span>
+          </div>
+          <div class="file-state" role="alert">
+            <div class="notice">
+              <svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Files access isn’t approved for this session</p>
+                <p class="notice__text">The host did not grant Files. No folders or files are visible. Ask the host to approve Files, or continue without it.</p>
+              </div>
+            </div>
+            <div class="file-state__actions">
+              <a class="btn" href="remote.html">Back to Remote</a>
+            </div>
+          </div>
+        </section>
+
+        <aside class="files-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <p><strong>Read and download only.</strong> Upload, delete, and rename are unavailable from this phone.</p>
+          </div>
+          <div>
+            <div class="readonly-facts">
+              <div class="readonly-fact"><span class="readonly-fact__label">Allowed</span><span class="readonly-fact__value"><strong>Browse and download</strong> from host-approved folders.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Unavailable</span><span class="readonly-fact__value">Upload, delete, and rename are never offered here.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Approval</span><span class="readonly-fact__value">The host must approve Files for this session.</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state files-main" id="no-folders">
+      <div class="frame files-grid">
+        <header class="files-intro">
+          <span class="eyebrow">CONTROL / READ-ONLY FILES</span>
+          <div class="files-intro__row">
+            <h1 class="title">Approved files.</h1>
+            <span class="stamp stamp--solid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg> Read &amp; download only</span>
+          </div>
+          <p class="lead">Browse folders the host has approved and download copies to this phone.</p>
+        </header>
+
+        <section class="files-panel" aria-label="Approved files">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol><li><span aria-current="page">Approved files</span></li></ol>
+          </nav>
+          <div class="panel-head">
+            <span class="eyebrow">APPROVED FOLDERS</span>
+            <span class="stamp">No folders</span>
+          </div>
+          <div class="empty-block file-empty" role="status">
+            <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+            <div class="empty-block__body">
+              <p class="empty-block__title">No approved folders</p>
+              <p class="copy">The host has not approved any folders for this session. Folders appear here only after the host approves them.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="files-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <p><strong>Read and download only.</strong> Upload, delete, and rename are unavailable from this phone.</p>
+          </div>
+          <div>
+            <div class="readonly-facts">
+              <div class="readonly-fact"><span class="readonly-fact__label">Allowed</span><span class="readonly-fact__value"><strong>Browse and download</strong> from host-approved folders.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Unavailable</span><span class="readonly-fact__value">Upload, delete, and rename are never offered here.</span></div>
+              <div class="readonly-fact"><span class="readonly-fact__label">Approval</span><span class="readonly-fact__value">The host must approve Files for this session.</span></div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state state--default files-main" id="default">
+      <div class="frame files-grid">
+        <header class="files-intro">
+          <span class="eyebrow">CONTROL / READ-ONLY FILES</span>
+          <div class="files-intro__row">
+            <h1 class="title">Approved files.</h1>
+            <span class="stamp stamp--solid"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg> Read &amp; download only</span>
+          </div>
+          <p class="lead">Browse folders the host has approved and download copies to this phone.</p>
+        </header>
+
+        <section class="files-panel" aria-label="Approved files">
+          <nav class="crumbs" aria-label="Breadcrumb">
+            <ol><li><span aria-current="page">Approved files</span></li></ol>
+          </nav>
+          <div class="panel-head">
+            <span class="eyebrow">APPROVED FOLDERS</span>
+            <span class="stamp">Host-approved only</span>
+          </div>
+          <div class="empty-block file-empty" role="status">
+            <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+            <div class="empty-block__body">
+              <p class="empty-block__title">This folder is empty</p>
+              <p class="copy">Approved folders and files from the host appear here. Only folders the host has approved are visible, and files can only be downloaded.</p>
+            </div>
+          </div>
+        </section>
+
+        <aside class="files-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-lock"/></svg>
+            <p><strong>Read and download only.</strong> Upload, delete, and rename are unavailable from this phone.</p>
+          </div>
+          <div class="readonly-facts" aria-label="File permissions">
+            <div class="readonly-fact"><span class="readonly-fact__label">Allowed</span><span class="readonly-fact__value"><strong>Browse and download</strong> from host-approved folders.</span></div>
+            <div class="readonly-fact"><span class="readonly-fact__label">Unavailable</span><span class="readonly-fact__value">Upload, delete, and rename are never offered here.</span></div>
+            <div class="readonly-fact"><span class="readonly-fact__label">Approval</span><span class="readonly-fact__value">The host must approve Files for this session.</span></div>
+          </div>
+          <div class="denied-list" aria-label="Unavailable actions">
+            <span class="stamp stamp--dashed">No upload</span>
+            <span class="stamp stamp--dashed">No delete</span>
+            <span class="stamp stamp--dashed">No rename</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
