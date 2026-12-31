@@ -13,7 +13,12 @@ dev_dependencies:
     sdk: flutter
 flutter:
   uses-material-design: true
+  fonts:
+    - family: Pixelify Sans
+      fonts:
+        - asset: assets/fonts/PixelifySans.ttf
   assets:
+    - assets/fonts/PixelifySans-OFL.txt
     - assets/picar.png
     - assets/hub.png
     - assets/pair.png

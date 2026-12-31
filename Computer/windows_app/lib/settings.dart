@@ -53,48 +53,63 @@ class _SettingsPaneState extends State<SettingsPane> {
     }
   }
 
+  Widget computerFields() => LayoutBuilder(
+    builder: (context, box) {
+      final scale = MediaQuery.textScalerOf(context).scale(15) / 15;
+      final stacked = box.maxWidth < 560 * scale;
+      final portWidth = stacked ? box.maxWidth : 208 * scale;
+      const spacing = 16.0;
+      return Wrap(
+        spacing: spacing,
+        runSpacing: spacing,
+        children: [
+          SizedBox(
+            width: stacked ? box.maxWidth : box.maxWidth - portWidth - spacing,
+            child: TextField(
+              controller: name,
+              enabled: !widget.busy,
+              maxLength: 64,
+              decoration: const InputDecoration(labelText: 'Display name'),
+            ),
+          ),
+          SizedBox(
+            width: portWidth,
+            child: TextField(
+              controller: port,
+              enabled: !widget.busy,
+              keyboardType: TextInputType.number,
+              inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+              maxLength: 5,
+              decoration: const InputDecoration(
+                labelText: 'Agent port',
+                helperText: 'Default: 8765',
+                helperMaxLines: 2,
+              ),
+            ),
+          ),
+        ],
+      );
+    },
+  );
+
   @override
   Widget build(BuildContext context) {
     final ca = widget.config['ca'] as String?;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const Text(
-          'Settings',
-          style: TextStyle(
-            fontSize: 30,
-            fontWeight: FontWeight.w600,
-            color: ink,
-          ),
-        ),
-        const SizedBox(height: 20),
-        Section('Computer', Icons.laptop_windows, [
-          TextField(
-            controller: name,
-            enabled: !widget.busy,
-            maxLength: 64,
-            decoration: const InputDecoration(labelText: 'Display name'),
-          ),
-          const SizedBox(height: 8),
-          TextField(
-            controller: port,
-            enabled: !widget.busy,
-            keyboardType: TextInputType.number,
-            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-            maxLength: 5,
-            decoration: const InputDecoration(
-              labelText: 'Agent port',
-              helperText: 'Default: 8765',
-            ),
-          ),
-        ]),
+        const Text('Settings', style: pageTitle),
+        space,
+        Section('Computer', Icons.laptop_windows, [computerFields()]),
         Section('Read-only folders', Icons.folder_outlined, [
           const Text(
             'Only devices with file permission can read selected folders. Remove all folders to turn off file sharing.',
           ),
+          const SizedBox(height: 12),
           for (final root in roots)
             ListTile(
               contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.folder_outlined, color: muted),
               title: Text(root),
               trailing: IconButton(
                 tooltip: 'Remove folder',
@@ -112,51 +127,68 @@ class _SettingsPaneState extends State<SettingsPane> {
               label: const Text('Choose folder'),
             ),
           ),
-          const SizedBox(height: 12),
-          const Text(
-            'Saving restarts in local-only mode and ends current sessions.',
-            style: TextStyle(color: muted),
-          ),
-          const SizedBox(height: 12),
-          FilledButton(
-            onPressed: widget.busy || picking
-                ? null
-                : () => widget.onSave({
-                    'name': name.text,
-                    'port': int.tryParse(port.text) ?? 0,
-                    'roots': roots,
-                  }),
-            child: const Text('Save and restart'),
+          gap,
+          panel(
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 16,
+              runSpacing: 12,
+              children: [
+                const Text(
+                  'Saving restarts in local-only mode and ends current sessions.',
+                  style: whiteText,
+                ),
+                FilledButton(
+                  onPressed: widget.busy || picking
+                      ? null
+                      : () => widget.onSave({
+                          'name': name.text,
+                          'port': int.tryParse(port.text) ?? 0,
+                          'roots': roots,
+                        }),
+                  child: const Text('Save and restart'),
+                ),
+              ],
+            ),
           ),
         ]),
         Section('Wi-Fi and HTTPS', Icons.shield_outlined, [
           const Text(
             'Use a trusted Private Wi-Fi network. Allow only the phone’s IP through Windows Firewall on the agent port. AIVA does not change firewall rules.',
           ),
-          const SizedBox(height: 12),
+          gap,
           if (ca != null) ...[
             const Text(
               'Trust only this public CA certificate on your phone. Never copy private keys.',
             ),
-            SelectableText(
-              ca,
-              style: const TextStyle(fontWeight: FontWeight.w600),
+            const SizedBox(height: 8),
+            panel(
+              SelectableText(
+                ca,
+                style: const TextStyle(color: ink, fontWeight: FontWeight.w600),
+              ),
+              padding: 12,
             ),
-            const SizedBox(height: 12),
+            gap,
             const Text(
               'Refresh after a Wi-Fi address change. Refreshing stops Wi-Fi access and keeps the same CA.',
             ),
           ] else
             const Text('Create a local certificate before enabling Wi-Fi.'),
-          const SizedBox(height: 12),
-          OutlinedButton(
-            onPressed: widget.busy
-                ? null
-                : () => widget.onCertificate(ca == null ? 'create' : 'refresh'),
-            child: Text(
-              ca == null
-                  ? 'Create HTTPS certificates'
-                  : 'Refresh server certificate',
+          gap,
+          Align(
+            alignment: Alignment.centerLeft,
+            child: OutlinedButton(
+              onPressed: widget.busy
+                  ? null
+                  : () =>
+                        widget.onCertificate(ca == null ? 'create' : 'refresh'),
+              child: Text(
+                ca == null
+                    ? 'Create HTTPS certificates'
+                    : 'Refresh server certificate',
+              ),
             ),
           ),
         ]),

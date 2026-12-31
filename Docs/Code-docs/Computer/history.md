@@ -1,5 +1,9 @@
 # Computer documentation history
 
+## 2026-12-31 — Arjuntn2005
+
+Documented the Windows visual components, offline display font, responsive regression tests, PiCar-X placement safeguards for names, notices and screen status, scaled address fallback and the native comparison procedure.
+
 ## 2026-12-20 — Arjuntn2005
 
 Documented the host-reported `expires_in_seconds` screen-session field, the controller countdown and the clock-ahead/behind browser regression.
