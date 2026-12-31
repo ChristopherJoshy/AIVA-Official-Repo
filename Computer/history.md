@@ -1,5 +1,9 @@
 # Computer history
 
+## 2026-12-31 — Arjuntn2005
+
+Updated the Windows interface with offline Pixelify Sans, segmented navigation, device and permission rows, adaptive Settings fields and refreshed Workflow views. Preserved the PiCar-X layout when computer names wrap, pairing requests or screen-access notices appear, or enlarged text restores the original address layout. Added regression tests for viewer placement, connection labels, the calendar and device selection across window and text-size changes. The PiCar-X renderer, controller, planner and agent interfaces remain unchanged.
+
 ## 2026-12-20 — Arjuntn2005
 
 Returned the host-computed remaining screen-session duration as `expires_in_seconds` and based the web controller countdown on it instead of comparing the host timestamp with the controller clock. Added API and browser regressions for clocks ahead and behind the host.

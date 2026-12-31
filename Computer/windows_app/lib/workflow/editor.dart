@@ -202,7 +202,7 @@ class _TaskEditorState extends State<TaskEditor> {
 
   Widget field(String key, String label, {int? limit, bool date = false}) =>
       Padding(
-        padding: const EdgeInsets.only(bottom: 14),
+        padding: const EdgeInsets.only(bottom: 16),
         child: TextField(
           controller: fields[key],
           maxLength: limit,
@@ -249,15 +249,16 @@ class _TaskEditorState extends State<TaskEditor> {
   @override
   Widget build(BuildContext context) {
     final other = planner.tasks.where((t) => t['id'] != original['id']);
+    final creating = widget.original == null;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          widget.original == null ? 'New task' : 'Edit task',
-          style: heading,
+        subheading(
+          creating ? Icons.add_task : Icons.edit_note,
+          creating ? 'New task' : 'Edit task',
         ),
         gap,
-        if (widget.original == null) ...[
+        if (creating) ...[
           TextField(
             controller: capture,
             maxLines: 3,
@@ -266,31 +267,48 @@ class _TaskEditorState extends State<TaskEditor> {
             onChanged: (_) => dirty = true,
             decoration: const InputDecoration(
               labelText: 'Describe a task (optional)',
+              alignLabelWithHint: true,
               hintText:
                   'Prepare slides tomorrow by 5 pm, 90 min, high priority',
               counterText: '',
             ),
           ),
+          const SizedBox(height: 8),
           Align(
             alignment: Alignment.centerRight,
             child: TextButton.icon(
               onPressed: planner.loading ? null : readDraft,
-              icon: const Icon(Icons.auto_fix_high_outlined),
+              icon: const Icon(Icons.auto_fix_high_outlined, size: 18),
               label: const Text('Fill from text'),
             ),
           ),
+          const SizedBox(height: 8),
+          const Divider(),
+          gap,
         ],
-        if (message != null) ...[Text(message!, style: whiteText), gap],
+        if (message != null) ...[
+          panel(Text(message!, style: whiteText), padding: 12),
+          gap,
+        ],
         field('title', 'Task name', limit: 160),
         field('project', 'Project', limit: 80),
         Wrap(
-          spacing: 6,
-          runSpacing: 6,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             for (final value in ['Low', 'Normal', 'High'])
               ChoiceChip(
                 label: Text(value),
                 selected: priority == value,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                ),
+                selectedColor: ink,
+                checkmarkColor: chrome,
+                labelStyle: TextStyle(
+                  color: priority == value ? chrome : ink,
+                  fontWeight: FontWeight.w600,
+                ),
                 onSelected: (_) => setState(() {
                   priority = value;
                   dirty = true;
@@ -299,15 +317,26 @@ class _TaskEditorState extends State<TaskEditor> {
           ],
         ),
         gap,
+        const Divider(),
+        gap,
         field('minutes', 'Duration (minutes)'),
-        Text(
-          'Local time · ${planner.zone}  ·  YYYY-MM-DD HH:MM',
-          style: caption,
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            const Icon(Icons.schedule, size: 18, color: muted),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                'Local time · ${planner.zone}  ·  YYYY-MM-DD HH:MM',
+                style: caption,
+              ),
+            ),
+          ],
         ),
         gap,
         field('due', 'Deadline', date: true),
         field('start', 'Scheduled start', date: true),
-        if (fields['start']!.text.isNotEmpty)
+        if (fields['start']!.text.isNotEmpty) ...[
           CheckboxListTile(
             contentPadding: EdgeInsets.zero,
             title: const Text('Pin this slot'),
@@ -317,6 +346,8 @@ class _TaskEditorState extends State<TaskEditor> {
               dirty = true;
             }),
           ),
+          const SizedBox(height: 8),
+        ],
         if (original['done'] != true) ...[
           field('reminder', 'Reminder', date: true),
           if (fields['start']!.text.isNotEmpty)
@@ -337,10 +368,11 @@ class _TaskEditorState extends State<TaskEditor> {
         if (other.isNotEmpty)
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
-            title: Text('Depends on (${deps.length})'),
+            title: Text('Depends on (${deps.length})', style: itemTitle),
             children: [
               for (final t in other)
                 CheckboxListTile(
+                  contentPadding: EdgeInsets.zero,
                   title: Text(t['title']),
                   subtitle: Text(
                     [
@@ -348,6 +380,7 @@ class _TaskEditorState extends State<TaskEditor> {
                       t['done'] ? 'Done' : 'Open',
                       (t['id'] as String).substring(0, 6),
                     ].join(' · '),
+                    style: caption,
                   ),
                   value: deps.contains(t['id']),
                   onChanged: (v) => setState(() {
@@ -368,9 +401,11 @@ class _TaskEditorState extends State<TaskEditor> {
           Text(planner.error!, style: whiteText),
         ],
         gap,
+        const Divider(),
+        gap,
         Wrap(
           alignment: WrapAlignment.end,
-          spacing: 10,
+          spacing: 12,
           runSpacing: 8,
           children: [
             TextButton(

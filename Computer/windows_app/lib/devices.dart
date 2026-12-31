@@ -82,43 +82,53 @@ class _DevicesPaneState extends State<DevicesPane> {
     return '${local.formatMediumDate(date)} ${date.year}  ·  $clock';
   }
 
+  Widget permissionRow(String scope, bool allowed) => ActionRow(
+    breakpoint: 300,
+    details: Text(grants[scope] ?? scope, style: whiteText),
+    action: tag(allowed ? 'Allowed' : 'Not granted', strong: allowed),
+  );
+
   Widget permissions(Json phone) {
     final scopes = List<String>.from(phone['permissions']);
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(
-          deviceLabel(phone, widget.phones),
-          style: heading.copyWith(fontSize: 21),
-        ),
-        const SizedBox(height: 6),
-        Text('Paired ${time(phone['paired_at'])}'),
-        space,
-        const Divider(),
-        space,
-        subheading(Icons.lock_outline, 'Permissions'),
-        gap,
-        for (final scope in {...grants.keys, ...scopes})
-          Padding(
-            padding: const EdgeInsets.symmetric(vertical: 7),
-            child: Row(
-              children: [
-                Expanded(child: Text(grants[scope] ?? scope, style: whiteText)),
-                const SizedBox(width: 12),
-                Text(
-                  scopes.contains(scope) ? 'Allowed' : 'Not granted',
-                  style: TextStyle(
-                    color: scopes.contains(scope) ? ink : muted,
-                    fontWeight: FontWeight.w600,
+        Row(
+          children: [
+            iconTile(Icons.smartphone_outlined),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    deviceLabel(phone, widget.phones),
+                    style: heading.copyWith(fontSize: 22),
                   ),
-                ),
-              ],
+                  const SizedBox(height: 8),
+                  Text('Paired ${time(phone['paired_at'])}'),
+                ],
+              ),
             ),
+          ],
+        ),
+        space,
+        panel(
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              subheading(Icons.lock_outline, 'Permissions'),
+              for (final scope in {...grants.keys, ...scopes}) ...[
+                const SizedBox(height: 12),
+                permissionRow(scope, scopes.contains(scope)),
+              ],
+              gap,
+              const Divider(),
+              gap,
+              const Text('Windows asks again for each screen session.'),
+            ],
           ),
-        space,
-        const Text('Windows asks again for each screen session.'),
-        space,
-        const Divider(),
+        ),
         space,
         ActionRow(
           breakpoint: 420,
@@ -146,43 +156,26 @@ class _DevicesPaneState extends State<DevicesPane> {
       final list = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Wrap(
-            spacing: 12,
-            crossAxisAlignment: WrapCrossAlignment.center,
+          Row(
             children: [
-              const Icon(Icons.devices_outlined, size: 21, color: ink),
-              const Text('Paired devices', style: heading),
-              Container(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 10,
-                  vertical: 2,
-                ),
-                decoration: BoxDecoration(
-                  color: const Color(0xff303030),
-                  borderRadius: BorderRadius.circular(15),
-                ),
-                child: Text(
-                  '${phones.length}',
-                  style: const TextStyle(
-                    color: ink,
-                    fontWeight: FontWeight.w600,
-                    fontSize: 13,
-                  ),
-                ),
+              Expanded(
+                child: subheading(Icons.devices_outlined, 'Paired devices'),
               ),
+              const SizedBox(width: 12),
+              tag('${phones.length}'),
             ],
           ),
-          space,
+          gap,
           for (final p in phones)
             Padding(
-              padding: const EdgeInsets.only(bottom: 6),
+              padding: const EdgeInsets.only(bottom: 8),
               child: SelectRow(
                 selected: active == p,
                 onTap: () => setState(() {
                   selected = p['id'];
                   detail = true;
                 }),
-                leading: const Icon(Icons.devices_outlined, size: 24),
+                leading: iconTile(Icons.smartphone_outlined),
                 title: deviceLabel(p, phones),
                 subtitle:
                     'Last seen ${time(p['last_seen_at'], relative: true)}',
@@ -193,6 +186,7 @@ class _DevicesPaneState extends State<DevicesPane> {
           gap,
           const Text(
             'Last seen is the most recent recorded contact. It does not indicate a live connection.',
+            style: caption,
           ),
         ],
       );
@@ -225,22 +219,30 @@ class _DevicesPaneState extends State<DevicesPane> {
           ),
           if (widget.code != null) ...[
             gap,
-            SelectableText(
-              widget.code!,
-              style: const TextStyle(
-                fontSize: 30,
-                letterSpacing: 6,
-                fontWeight: FontWeight.bold,
-                color: ink,
+            panel(
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  SelectableText(
+                    widget.code!,
+                    style: const TextStyle(
+                      fontSize: 30,
+                      letterSpacing: 6,
+                      fontWeight: FontWeight.bold,
+                      color: ink,
+                    ),
+                  ),
+                  const SizedBox(height: 8),
+                  const Text(
+                    'One use · expires in five minutes. Use private Wi-Fi to pair a phone.',
+                  ),
+                ],
               ),
-            ),
-            const Text(
-              'One use · expires in five minutes. Use private Wi-Fi to pair a phone.',
             ),
           ],
           space,
           const Divider(),
-          const SizedBox(height: 30),
+          space,
           if (widget.stale) ...[
             ActionRow(
               details: const Text(

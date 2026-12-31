@@ -7,13 +7,14 @@ import 'editor.dart';
 import 'schedule.dart';
 
 enum ViewMode {
-  today('Today'),
-  tasks('Tasks'),
-  schedule('Schedule'),
-  reminders('Reminders');
+  today('Today', Icons.today_outlined),
+  tasks('Tasks', Icons.checklist),
+  schedule('Schedule', Icons.calendar_month_outlined),
+  reminders('Reminders', Icons.notifications_none);
 
   final String label;
-  const ViewMode(this.label);
+  final IconData icon;
+  const ViewMode(this.label, this.icon);
 }
 
 class WorkflowPage extends StatefulWidget {
@@ -176,22 +177,25 @@ class _WorkflowPageState extends State<WorkflowPage> {
     return rows;
   }
 
+  String? taskIssue(Json task) {
+    if (mode == ViewMode.reminders) return p.due(task) ? 'Due' : null;
+    if (task['done'] == true) return null;
+    if (overdue(task)) return 'Overdue';
+    return blocked(task) ? 'Blocked' : null;
+  }
+
   Widget taskRow(Json t, Json? active, bool wide) {
     final alarm = mode == ViewMode.reminders;
     final done = t['done'] == true;
+    final issue = taskIssue(t);
     final title = t['title'] as String;
     final info = <String>[
       if (alarm) ...[
-        if (p.due(t)) 'Due',
         when(t['reminder']),
       ] else ...[
         if (done)
           'Completed'
-        else if (overdue(t))
-          'Overdue'
-        else if (blocked(t))
-          'Blocked'
-        else if (t['priority'] != 'Normal')
+        else if (issue == null && t['priority'] != 'Normal')
           '${t['priority']} priority',
         if (t['due'] != '' && !done)
           'Due ${t['due'].startsWith(today) ? 'at ${t['due'].substring(11)}' : when(t['due'])}'
@@ -203,12 +207,15 @@ class _WorkflowPageState extends State<WorkflowPage> {
       ],
     ];
     return Padding(
-      padding: const EdgeInsets.only(bottom: 6),
+      padding: const EdgeInsets.only(bottom: 8),
       child: SelectRow(
         selected: active == t,
         subdued: done,
         title: title,
-        subtitle: info.isEmpty ? 'Unscheduled' : info.join('  ·  '),
+        badge: issue == null ? null : tag(issue, strong: true),
+        subtitle: info.isEmpty && issue == null
+            ? 'Unscheduled'
+            : info.join('  ·  '),
         onTap: () {
           setState(() {
             selected = t['id'];
@@ -217,16 +224,24 @@ class _WorkflowPageState extends State<WorkflowPage> {
           if (!wide) widget.top();
         },
         leading: alarm
-            ? const Icon(Icons.notifications_outlined)
+            ? iconTile(
+                issue != null
+                    ? Icons.notifications_active_outlined
+                    : Icons.notifications_outlined,
+              )
             : Row(
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   if (mode == ViewMode.today &&
                       MediaQuery.textScalerOf(context).scale(15) <= 20)
                     SizedBox(
-                      width: 50,
+                      width: MediaQuery.textScalerOf(context).scale(14) * 4,
                       child: Text(
                         t['start'] == '' ? '—' : t['start'].substring(11),
+                        style: caption.copyWith(
+                          color: done || t['start'] == '' ? muted : ink,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
                     ),
                   IconButton(
@@ -260,13 +275,20 @@ class _WorkflowPageState extends State<WorkflowPage> {
     itemBuilder: (_) => [
       for (final item in values) PopupMenuItem(value: item, child: Text(item)),
     ],
-    child: Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12),
+    borderRadius: BorderRadius.circular(10),
+    child: Ink(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: surface,
+        border: Border.all(color: rule),
+        borderRadius: BorderRadius.circular(10),
+      ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(value, style: whiteText),
-          const Icon(Icons.expand_more, size: 18),
+          Flexible(child: Text(value, style: whiteText)),
+          const SizedBox(width: 8),
+          const Icon(Icons.expand_more, size: 16, color: muted),
         ],
       ),
     ),
@@ -282,11 +304,10 @@ class _WorkflowPageState extends State<WorkflowPage> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (mode == ViewMode.today) ...[
-          Row(
-            children: [
-              Expanded(child: subheading(Icons.schedule, 'Today’s plan')),
-              Text('$completed completed'),
-            ],
+          ActionRow(
+            breakpoint: 320,
+            details: subheading(Icons.schedule, 'Today’s plan'),
+            action: tag('$completed completed'),
           ),
           gap,
           for (final t in rows.where((t) => !attention.contains(t)))
@@ -315,7 +336,8 @@ class _WorkflowPageState extends State<WorkflowPage> {
           ],
         ] else ...[
           Wrap(
-            spacing: 16,
+            spacing: 8,
+            runSpacing: 8,
             children: [
               filter(status, [
                 'All tasks',
@@ -359,9 +381,9 @@ class _WorkflowPageState extends State<WorkflowPage> {
           const Divider(),
           space,
           subheading(Icons.notifications_none, 'Next reminder'),
-          const SizedBox(height: 6),
+          const SizedBox(height: 8),
           Padding(
-            padding: const EdgeInsets.only(left: 34),
+            padding: const EdgeInsets.only(left: 32),
             child: Text(
               '${next['reminder'].startsWith(today) ? next['reminder'].substring(11) : when(next['reminder'])}  ·  ${next['title']}',
             ),
@@ -383,11 +405,13 @@ class _WorkflowPageState extends State<WorkflowPage> {
                 ? 'Select New task to add work by typing a request or filling in the fields.'
                 : 'Select a task to review its schedule, deadline and reminder.',
           ),
-          if (mode != ViewMode.tasks)
+          if (mode != ViewMode.tasks) ...[
+            const SizedBox(height: 8),
             TextButton(
               onPressed: () => tab(ViewMode.tasks),
               child: const Text('View all tasks'),
             ),
+          ],
         ],
       );
     final done = t['done'] == true;
@@ -396,28 +420,43 @@ class _WorkflowPageState extends State<WorkflowPage> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(t['title'], style: heading.copyWith(fontSize: 20)),
-        const SizedBox(height: 7),
-        Text(
-          t['project'] != ''
-              ? t['project']
-              : done
-              ? 'Completed'
-              : blocked(t)
-              ? 'Waiting for prerequisites'
-              : 'Open task',
-        ),
-        space,
-        const Divider(),
+        Text(t['title'], style: itemTitle.copyWith(fontSize: 21)),
+        const SizedBox(height: 8),
+        if (t['project'] != '')
+          Row(
+            children: [
+              const Icon(Icons.folder_outlined, size: 16, color: muted),
+              const SizedBox(width: 8),
+              Expanded(child: Text(t['project'])),
+            ],
+          )
+        else
+          Align(
+            alignment: Alignment.centerLeft,
+            child: tag(
+              done
+                  ? 'Completed'
+                  : blocked(t)
+                  ? 'Waiting for prerequisites'
+                  : 'Open task',
+            ),
+          ),
         gap,
+        const Divider(),
+        const SizedBox(height: 8),
         property('Priority', t['priority']),
         property(
           'Duration',
           t['minutes'] == null ? 'Not set' : '${t['minutes']} min',
+          bright: t['minutes'] != null,
         ),
-        property(t['pinned'] ? 'Pinned' : 'Scheduled', _scheduledTime(t)),
-        property('Deadline', when(t['due'])),
-        property('Reminder', when(t['reminder'])),
+        property(
+          t['pinned'] ? 'Pinned' : 'Scheduled',
+          _scheduledTime(t),
+          bright: t['start'] != '',
+        ),
+        property('Deadline', when(t['due']), bright: t['due'] != ''),
+        property('Reminder', when(t['reminder']), bright: t['reminder'] != ''),
         if (deps.isNotEmpty)
           property(
             'Depends on',
@@ -425,14 +464,28 @@ class _WorkflowPageState extends State<WorkflowPage> {
                 .map((d) => '${d['title']} · ${d['done'] ? 'Done' : 'Open'}')
                 .join('\n'),
           ),
-        if (t['late'] > 0)
-          Text('Scheduled finish is ${t['late']} minutes after the deadline.'),
-        gap,
+        if (t['late'] > 0) ...[
+          const SizedBox(height: 8),
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Icon(Icons.error_outline, size: 20),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  'Scheduled finish is ${t['late']} minutes after the deadline.',
+                  style: whiteText,
+                ),
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(height: 12),
         const Divider(),
-        space,
+        gap,
         Wrap(
-          spacing: 12,
-          runSpacing: 10,
+          spacing: 8,
+          runSpacing: 8,
           children: [
             OutlinedButton.icon(
               onPressed: p.loading ? null : () => edit(t),
@@ -481,29 +534,44 @@ class _WorkflowPageState extends State<WorkflowPage> {
               ? (rows.where((t) => !t['done']).firstOrNull ?? rows.firstOrNull)
               : null);
       final count = p.tasks.where((t) => isToday(t) && !t['done']).length;
+      final compact =
+          box.maxWidth < MediaQuery.textScalerOf(context).scale(15) * 40;
+      final short = MediaQuery.sizeOf(context).height < 540;
+      final title = Text(
+        'My Workflow',
+        style: compact ? pageTitle.copyWith(fontSize: 24) : pageTitle,
+      );
+      final date = Text(
+        '${MaterialLocalizations.of(context).formatFullDate(p.now)}   ·   $count open ${count == 1 ? 'task' : 'tasks'} today',
+        style: compact ? caption : null,
+      );
+      final create = FilledButton.icon(
+        onPressed: !p.ready || editing || p.loading ? null : () => edit(null),
+        icon: const Icon(Icons.add),
+        label: const Text('New task'),
+      );
       return Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ActionRow(
-            details: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('My Workflow', style: pageTitle),
-                const SizedBox(height: 8),
-                Text(
-                  '${MaterialLocalizations.of(context).formatFullDate(p.now)}   ·   $count open ${count == 1 ? 'task' : 'tasks'} today',
-                ),
-              ],
+          if (compact) ...[
+            Wrap(
+              alignment: WrapAlignment.spaceBetween,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              spacing: 12,
+              runSpacing: 8,
+              children: [title, create],
             ),
-            action: FilledButton.icon(
-              onPressed: !p.ready || editing || p.loading
-                  ? null
-                  : () => edit(null),
-              icon: const Icon(Icons.add),
-              label: const Text('New task'),
+            const SizedBox(height: 8),
+            date,
+          ] else
+            ActionRow(
+              details: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [title, const SizedBox(height: 8), date],
+              ),
+              action: create,
             ),
-          ),
-          space,
+          short ? gap : space,
           if (p.loading) const LinearProgressIndicator(minHeight: 2),
           if (p.error != null)
             ActionRow(
@@ -518,21 +586,19 @@ class _WorkflowPageState extends State<WorkflowPage> {
               alignment: WrapAlignment.spaceBetween,
               crossAxisAlignment: WrapCrossAlignment.center,
               spacing: 12,
-              runSpacing: 10,
+              runSpacing: 12,
               children: [
-                Wrap(
-                  spacing: 40,
-                  children: [
-                    for (final v in ViewMode.values)
-                      PageLink(
-                        v.label,
-                        mode == v,
-                        editing || p.loading ? null : () => tab(v),
-                      ),
-                  ],
-                ),
+                segments([
+                  for (final v in ViewMode.values)
+                    PageLink(
+                      v.label,
+                      mode == v,
+                      editing || p.loading ? null : () => tab(v),
+                      icon: v.icon,
+                    ),
+                ]),
                 SizedBox(
-                  width: 298,
+                  width: wide ? 296 : box.maxWidth,
                   child: TextField(
                     controller: search,
                     enabled: !editing,
@@ -543,7 +609,7 @@ class _WorkflowPageState extends State<WorkflowPage> {
                     decoration: InputDecoration(
                       isDense: true,
                       hintText: 'Search tasks or projects',
-                      prefixIcon: const Icon(Icons.search, size: 19),
+                      prefixIcon: const Icon(Icons.search, size: 20),
                       suffixIcon: query == ''
                           ? null
                           : IconButton(
@@ -556,9 +622,9 @@ class _WorkflowPageState extends State<WorkflowPage> {
                 ),
               ],
             ),
-            const SizedBox(height: 5),
+            short ? const SizedBox(height: 12) : gap,
             const Divider(),
-            const SizedBox(height: 30),
+            short ? gap : space,
             if (mode == ViewMode.schedule && !editing)
               Schedule(
                 planner: p,

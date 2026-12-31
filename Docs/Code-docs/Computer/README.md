@@ -21,9 +21,15 @@ If mDNS is unavailable, the discovery response uses the explicit listener addres
 
 On a failed frame request or a three-second snapshot timeout the reference controller clears the image and hides input controls. It can resume on a fresh frame until expiry. On receipt of the host response, the browser starts a timer from `expires_in_seconds` to clear the session even if disconnected. Rounding and response transit time can put that timer slightly past the host cutoff, which the agent enforces independently. A rejected snapshot ends polling and triggers best-effort cleanup. To verify restart invalidation, check the old session’s authenticated 409 response before that automatic stop request.
 
-## Graphite presentation
+## Unified AIVA presentation
 
-`main.dart` passes the existing agent state and callbacks to the Graphite header and session strip. A failed status read still blocks code creation and approval but leaves the existing stop command available. The Settings key preserves the current form across inserted request rows.
+`main.dart` passes the existing agent state and callbacks to the header and session strip. A failed status read still blocks code creation and approval but leaves the existing stop command available. The Settings key preserves the current form across inserted request rows.
+
+`graphite.dart` defines the monochrome surfaces, focus states, segmented navigation, badges and device rows. The selected destination and Workflow mode stay with their respective parents. `PageLink` reads the reduced-motion setting; a change of selection animates only the button presentation. The [Pixelify Sans font](https://github.com/google/fonts/tree/main/ofl/pixelifysans) and SIL Open Font License ship in `assets/fonts`. Segoe UI keeps editable values and descriptions legible.
+
+The viewer is vertically centered beside the computer details. An extra line in the name or address can move it, as can a taller request or screen-access strip above it. `computer()` checks the available width in both styles before switching to the display font or decorated address, and keeps the original address layout when the text scaler differs from normal. Highlighted notices keep the original heading and icon dimensions, while the Screen access title keeps its original style and line height.
+
+`test/unified_test.dart` checks the viewer's placement with Flutter's test font for pending requests, active and pending screen sessions, status-poll errors and enlarged text, as well as the address fallback and week layout during resizing. `test/header_test.dart` loads the bundled Pixelify Sans and checks long names and header height in both connection modes. Keep the font test separate so loading the font cannot affect the fallback typography used by the layout tests. Compare the native viewer region of two packaged builds using the same window size, DPI, focus and pose. The Overview canvas and viewer gradient retain their original values.
 
 The dashboard captures the agent generation before polling or opening a revocation dialog. It discards a late response or confirmation if the generation has changed. Changing pages is separate: a visited page retains its draft but loses keyboard focus while hidden. The dashboard restores its scroll position after layout so the offset can be clamped to the new page height.
 

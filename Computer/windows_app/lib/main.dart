@@ -327,19 +327,57 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
 
   Widget computer() => LayoutBuilder(
     builder: (context, box) {
-      final compact =
-          box.maxWidth < 600 || MediaQuery.textScalerOf(context).scale(15) > 20;
+      final scaler = MediaQuery.textScalerOf(context);
+      final compact = box.maxWidth < 600 || scaler.scale(15) > 20;
+      final artWidth = compact ? 0.0 : (box.maxWidth * .57).clamp(0.0, 498.0);
+      final detailsWidth = box.maxWidth - artWidth;
+      bool fits(String value, TextStyle style, {double inset = 0}) =>
+          TextPainter.computeWidth(
+            text: TextSpan(
+              text: value,
+              style: DefaultTextStyle.of(context).style.merge(style),
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: scaler,
+          ) <=
+          detailsWidth - inset;
+
+      final String name = config?['name'] ?? 'This computer';
+      final nameStyle = TextStyle(
+        fontSize: compact ? 30 : 40,
+        fontWeight: FontWeight.w600,
+        color: ink,
+        height: 1.2,
+      );
+      final displayStyle = nameStyle.copyWith(fontFamily: displayFont);
+      final String url = online ? config!['url'] : '';
+      const addressStyle = TextStyle(
+        fontSize: 17,
+        color: ink,
+        fontWeight: FontWeight.w400,
+      );
+      final linkStyle = addressStyle.copyWith(
+        fontFamily: 'Consolas',
+        fontSize: 15,
+      );
+      const linkPadding = EdgeInsets.symmetric(horizontal: 11, vertical: 8);
+      const linkIcon = 18.0, linkGap = 9.0;
+      final linkInset = linkPadding.horizontal + linkIcon + linkGap + 2;
+      final decoratedAddress =
+          online &&
+          scaler.scale(15) == 15 &&
+          (compact ||
+              (fits(url, addressStyle) &&
+                  fits(url, linkStyle, inset: linkInset)));
       final details = Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            config?['name'] ?? 'This computer',
-            style: TextStyle(
-              fontSize: compact ? 30 : 40,
-              fontWeight: FontWeight.w600,
-              color: ink,
-              height: 1.2,
-            ),
+            name,
+            style:
+                compact || (fits(name, nameStyle) && fits(name, displayStyle))
+                ? displayStyle
+                : nameStyle,
           ),
           const SizedBox(height: 12),
           Text(
@@ -354,19 +392,29 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
               height: 1.5,
             ),
           ),
-          if (online)
+          if (decoratedAddress)
             Padding(
-              padding: const EdgeInsets.only(top: 20, bottom: 26),
-              child: SelectableText(
-                config!['url'],
-                style: const TextStyle(
-                  fontSize: 17,
-                  color: ink,
-                  fontWeight: FontWeight.w400,
+              padding: const EdgeInsets.only(top: 16, bottom: 15),
+              child: Container(
+                padding: linkPadding,
+                decoration: shell(color: dock, radius: 9),
+                child: Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    const Icon(Icons.link, size: linkIcon, color: muted),
+                    const SizedBox(width: linkGap),
+                    Flexible(child: SelectableText(url, style: linkStyle)),
+                  ],
                 ),
               ),
-            ),
-          if (!online) const SizedBox(height: 20),
+            )
+          else if (online)
+            Padding(
+              padding: const EdgeInsets.only(top: 20, bottom: 26),
+              child: SelectableText(url, style: addressStyle),
+            )
+          else
+            const SizedBox(height: 20),
           Wrap(
             spacing: 12,
             runSpacing: 8,
@@ -413,7 +461,6 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
             ),
         ],
       );
-      final artWidth = compact ? 0.0 : (box.maxWidth * .57).clamp(0.0, 498.0);
       return DecoratedBox(
         decoration: BoxDecoration(
           gradient: compact
@@ -440,17 +487,21 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
   );
 
   Widget pairCode() => Padding(
-    padding: const EdgeInsets.symmetric(vertical: 26),
+    padding: const EdgeInsets.symmetric(vertical: 20),
     child: ActionRow(
       details: Row(
         children: [
-          Image.asset(
-            'assets/pair.png',
-            width: 32,
-            height: 32,
-            excludeFromSemantics: true,
+          Container(
+            decoration: shell(color: dock, radius: 9),
+            padding: const EdgeInsets.all(7),
+            child: Image.asset(
+              'assets/pair.png',
+              width: 22,
+              height: 22,
+              excludeFromSemantics: true,
+            ),
           ),
-          const SizedBox(width: 18),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -493,59 +544,45 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
         const Divider(),
         pairCode(),
         const Divider(),
-        const SizedBox(height: 18),
+        const SizedBox(height: 16),
         Row(
           children: [
             const Flexible(child: Text('Paired devices', style: heading)),
             const SizedBox(width: 12),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-              decoration: BoxDecoration(
-                color: const Color(0xff303030),
-                borderRadius: BorderRadius.circular(15),
-              ),
-              child: Text(
-                '${phones.length}',
-                style: const TextStyle(
-                  fontWeight: FontWeight.w600,
-                  fontSize: 13,
-                  color: ink,
-                ),
-              ),
-            ),
+            tag('${phones.length}'),
           ],
         ),
         const SizedBox(height: 12),
-        if (phones.isEmpty) const Text('No paired devices yet.'),
+        if (phones.isEmpty)
+          panel(const Center(child: Text('No paired devices yet.'))),
         for (final phone in phones)
           Padding(
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            child: ActionRow(
-              breakpoint: 400,
-              details: Row(
-                children: [
-                  const Icon(
-                    Icons.phone_android_outlined,
-                    size: 25,
-                    color: ink,
-                  ),
-                  const SizedBox(width: 24),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(deviceLabel(phone, phones), style: itemTitle),
-                        const SizedBox(height: 3),
-                        Text(scopes(phone)),
-                      ],
+            padding: const EdgeInsets.only(bottom: 8),
+            child: panel(
+              ActionRow(
+                breakpoint: 400,
+                details: Row(
+                  children: [
+                    iconTile(Icons.phone_android_outlined),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(deviceLabel(phone, phones), style: itemTitle),
+                          const SizedBox(height: 3),
+                          Text(scopes(phone), style: caption),
+                        ],
+                      ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
+                action: TextButton(
+                  onPressed: busy ? null : () => revoke(phone),
+                  child: const Text('Revoke'),
+                ),
               ),
-              action: TextButton(
-                onPressed: busy ? null : () => revoke(phone),
-                child: const Text('Revoke'),
-              ),
+              padding: 10,
             ),
           ),
         const SizedBox(height: 17),
@@ -639,11 +676,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
     final pinStatus =
         size.height >= 540 && MediaQuery.textScalerOf(context).scale(15) <= 20;
     final status = online
-        ? WindowBand(
-            inset: inset,
-            color: const Color(0xff191919),
-            child: screen(),
-          )
+        ? WindowBand(inset: inset, color: dock, child: screen())
         : const SizedBox.shrink();
     final content = Column(children: [if (!pinStatus) status, page(inset)]);
     final footer = WindowBand(
@@ -666,6 +699,9 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
       ),
     );
     return Scaffold(
+      backgroundColor: current == Destination.overview
+          ? canvas
+          : pageBackground,
       body: Column(
         children: [
           Stack(
@@ -717,7 +753,7 @@ class _DashboardState extends State<Dashboard> with WidgetsBindingObserver {
                 liveRegion: true,
                 child: Row(
                   children: [
-                    const Icon(Icons.notifications_outlined, size: 20),
+                    iconTile(Icons.notifications_active_outlined),
                     const SizedBox(width: 8),
                     Expanded(
                       child: TextButton(

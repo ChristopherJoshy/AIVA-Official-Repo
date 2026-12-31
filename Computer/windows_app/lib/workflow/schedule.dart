@@ -77,7 +77,12 @@ class _ScheduleState extends State<Schedule> {
       const Divider(),
       gap,
       Text(task?['title'] ?? 'Task unavailable', style: itemTitle),
-      property('Current start', start == '' ? 'Not scheduled' : start ?? '—'),
+      const SizedBox(height: 8),
+      property(
+        'Current start',
+        start == '' ? 'Not scheduled' : start ?? '—',
+        bright: false,
+      ),
       property(
         'Proposed',
         '${change['start']} – ${change['end'].substring(11)}',
@@ -103,13 +108,14 @@ class _ScheduleState extends State<Schedule> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         subheading(Icons.event_available_outlined, 'Suggested schedule'),
-        gap,
+        const SizedBox(height: 8),
         Text(
           stale
               ? 'Your plan changed or the proposal expired. Generate a new suggestion.'
               : 'Within working hours · Dependencies checked · No overlaps',
+          style: stale ? whiteText : null,
         ),
-        gap,
+        space,
         for (final change in changes) ..._reviewChange(change),
         if (changes.any((c) => c['shifted'] != ''))
           CheckboxListTile(
@@ -127,7 +133,7 @@ class _ScheduleState extends State<Schedule> {
           ),
         gap,
         Wrap(
-          spacing: 16,
+          spacing: 12,
           runSpacing: 8,
           children: [
             TextButton(
@@ -145,6 +151,88 @@ class _ScheduleState extends State<Schedule> {
       ],
     );
   }
+
+  Widget weekPicker(List<DateTime> week) => LayoutBuilder(
+    builder: (context, box) {
+      final dayWidth = MediaQuery.textScalerOf(context).scale(12) * 3.5;
+      final columns = box.maxWidth >= 7 * dayWidth + 48 ? 7 : 4;
+      final width = ((box.maxWidth - (columns - 1) * 8) / columns)
+          .floorToDouble();
+      return Wrap(
+        spacing: 8,
+        runSpacing: 8,
+        children: [
+          for (int i = 0; i < week.length; i++)
+            SizedBox(
+              width: width,
+              child: ChoiceChip(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                labelPadding: EdgeInsets.zero,
+                shape: const RoundedRectangleBorder(
+                  borderRadius: BorderRadius.all(Radius.circular(10)),
+                ),
+                backgroundColor: surface,
+                selectedColor: ink,
+                showCheckmark: false,
+                label: SizedBox(
+                  width: width,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        names[week[i].weekday - 1],
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: i == offset ? chrome : muted,
+                        ),
+                      ),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${week[i].day}',
+                        style: heading.copyWith(
+                          fontSize: 20,
+                          color: i == offset ? chrome : ink,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                selected: i == offset,
+                onSelected: (_) => setState(() => offset = i),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+
+  Widget hoursFields() => LayoutBuilder(
+    builder: (context, box) {
+      final stacked =
+          box.maxWidth < MediaQuery.textScalerOf(context).scale(15) * 22;
+      final width = stacked ? box.maxWidth : (box.maxWidth - 12) / 2;
+      return Wrap(
+        spacing: 12,
+        runSpacing: 12,
+        children: [
+          SizedBox(
+            width: width,
+            child: TextField(
+              controller: from,
+              decoration: const InputDecoration(labelText: 'From (HH:MM)'),
+            ),
+          ),
+          SizedBox(
+            width: width,
+            child: TextField(
+              controller: until,
+              decoration: const InputDecoration(labelText: 'Until (HH:MM)'),
+            ),
+          ),
+        ],
+      );
+    },
+  );
 
   @override
   Widget build(BuildContext context) => LayoutBuilder(
@@ -177,53 +265,19 @@ class _ScheduleState extends State<Schedule> {
         children: [
           subheading(Icons.calendar_month_outlined, 'Next seven days'),
           gap,
-          Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            children: [
-              for (int i = 0; i < week.length; i++)
-                ChoiceChip(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 3,
-                    vertical: 5,
-                  ),
-                  labelPadding: const EdgeInsets.symmetric(horizontal: 4),
-                  showCheckmark: false,
-                  label: SizedBox(
-                    width: 34,
-                    child: Column(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          names[week[i].weekday - 1],
-                          style: const TextStyle(fontSize: 12),
-                        ),
-                        Text(
-                          '${week[i].day}',
-                          style: const TextStyle(
-                            fontSize: 16,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  selected: i == offset,
-                  onSelected: (_) => setState(() => offset = i),
-                ),
-            ],
-          ),
+          weekPicker(week),
           space,
           Text(
             MaterialLocalizations.of(context).formatFullDate(week[offset]),
             style: itemTitle,
           ),
-          gap,
+          const SizedBox(height: 12),
           if (appointments.isEmpty)
             const Text('No work scheduled for this day.'),
-          for (final t in appointments)
+          for (final t in appointments) ...[
             SelectRow(
               selected: false,
+              subdued: t['done'],
               onTap: () => widget.open(t),
               leading: Icon(
                 t['done']
@@ -231,28 +285,42 @@ class _ScheduleState extends State<Schedule> {
                     : t['pinned']
                     ? Icons.push_pin_outlined
                     : Icons.schedule,
+                size: 20,
+                color: t['done'] ? muted : ink,
               ),
               title: t['title'],
               subtitle:
                   '${t['start'].substring(11)} – ${t['end'].substring(11)}${t['pinned'] ? ' · Pinned' : ''}${t['late'] > 0 ? ' · Late' : ''}',
             ),
-          space,
+            const SizedBox(height: 8),
+          ],
+          gap,
           const Divider(),
           ExpansionTile(
             tilePadding: EdgeInsets.zero,
             title: const Text('Working hours', style: itemTitle),
             subtitle: Text(
               '${p.hours['from']} – ${p.hours['until']}  ·  ${p.zone}',
+              style: caption,
             ),
             children: [
+              const SizedBox(height: 8),
               Wrap(
-                spacing: 5,
-                runSpacing: 5,
+                spacing: 8,
+                runSpacing: 8,
                 children: [
                   for (int d = 1; d <= 7; d++)
                     FilterChip(
                       label: Text(names[d - 1]),
                       selected: days.contains(d),
+                      shape: const RoundedRectangleBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(10)),
+                      ),
+                      selectedColor: ink,
+                      checkmarkColor: chrome,
+                      labelStyle: TextStyle(
+                        color: days.contains(d) ? chrome : ink,
+                      ),
                       onSelected: (yes) => setState(() {
                         if (yes) {
                           days.add(d);
@@ -264,27 +332,7 @@ class _ScheduleState extends State<Schedule> {
                 ],
               ),
               gap,
-              Row(
-                children: [
-                  Expanded(
-                    child: TextField(
-                      controller: from,
-                      decoration: const InputDecoration(
-                        labelText: 'From (HH:MM)',
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: TextField(
-                      controller: until,
-                      decoration: const InputDecoration(
-                        labelText: 'Until (HH:MM)',
-                      ),
-                    ),
-                  ),
-                ],
-              ),
+              hoursFields(),
               gap,
               OutlinedButton(
                 onPressed: p.loading
@@ -316,7 +364,7 @@ class _ScheduleState extends State<Schedule> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           subheading(Icons.auto_awesome_outlined, 'Plan work'),
-          gap,
+          const SizedBox(height: 12),
           const Text(
             'Choose open tasks. Pinned and unselected time slots stay fixed. Review the proposal before saving.',
           ),
@@ -324,7 +372,14 @@ class _ScheduleState extends State<Schedule> {
           if (available.isEmpty) const Text('No matching unpinned tasks.'),
           for (final t in available)
             CheckboxListTile(
-              contentPadding: EdgeInsets.zero,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 8,
+                vertical: 4,
+              ),
+              shape: const RoundedRectangleBorder(
+                borderRadius: BorderRadius.all(Radius.circular(10)),
+              ),
+              tileColor: selected.contains(t['id']) ? raised : null,
               controlAffinity: ListTileControlAffinity.leading,
               value: selected.contains(t['id']),
               onChanged: p.loading
@@ -336,9 +391,10 @@ class _ScheduleState extends State<Schedule> {
                         selected.remove(t['id']);
                       }
                     }),
-              title: Text(t['title']),
+              title: Text(t['title'], style: itemTitle),
               subtitle: Text(
                 '${t['minutes'] == null ? 'Needs duration' : '${t['minutes']} min'} · ${t['start'] == '' ? 'Unscheduled' : t['start']}',
+                style: caption,
               ),
               secondary: IconButton(
                 tooltip: 'Open task',
@@ -372,7 +428,15 @@ class _ScheduleState extends State<Schedule> {
           ),
         ],
       );
-      if (proposal != null) return review();
+      if (proposal != null) {
+        return Align(
+          alignment: Alignment.topLeft,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 680),
+            child: review(),
+          ),
+        );
+      }
       return widePane(context, box)
           ? TwoPanes(
               wide: true,
@@ -382,7 +446,7 @@ class _ScheduleState extends State<Schedule> {
               detail: planning,
               ratio: .5,
             )
-          : Column(children: [calendar, space, planning]);
+          : Column(children: [calendar, const Divider(), space, planning]);
     },
   );
 }
