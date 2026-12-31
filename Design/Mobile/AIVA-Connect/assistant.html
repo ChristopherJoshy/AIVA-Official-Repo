@@ -1,0 +1,946 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AIVA Connect — Assistant</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+.assistant-main {
+  padding-top: clamp(20px, 4vw, 36px);
+  padding-bottom: clamp(48px, 8vw, 88px);
+}
+
+.assistant-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(12px, 2vw, 24px);
+  row-gap: var(--stack-gap);
+}
+
+.assistant-intro {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.assistant-intro__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.assistant-intro .title {
+  max-width: 13ch;
+}
+
+.assistant-intro .lead {
+  max-width: 48ch;
+}
+
+.assistant-panel {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-5);
+  padding: clamp(16px, 3vw, 24px);
+  border: var(--rule-hair) solid var(--rule);
+  border-top: var(--rule-strong) solid var(--text);
+  background: var(--surface);
+}
+
+.panel-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.command-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-bottom: var(--sp-5);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.model-line {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+}
+
+.model-line__label {
+  color: var(--muted);
+}
+
+.model-line__value {
+  color: var(--text);
+  font-weight: 700;
+}
+
+.command-input {
+  min-height: 112px;
+  padding: var(--sp-3);
+  resize: vertical;
+  font-family: var(--font-sans);
+  font-size: var(--text-16);
+  line-height: 1.4;
+}
+
+.command-input::placeholder {
+  font-family: var(--font-sans);
+  line-height: 1.4;
+}
+
+.command-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.gate {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.gate-title {
+  margin-top: 4px;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.gate-empty {
+  align-items: flex-start;
+  padding-block: var(--sp-2) var(--sp-1);
+}
+
+.gate-empty .dither-box {
+  width: 72px;
+  height: 72px;
+  padding: 6px;
+}
+
+.gate-empty .empty-block__body {
+  gap: var(--sp-2);
+}
+
+.gate-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.gate-actions .btn {
+  flex: 1 1 160px;
+}
+
+.gate-note {
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.gate .notice {
+  background: var(--bg);
+}
+
+.skeleton-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.skeleton-step {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: var(--rule-hair) solid var(--rule);
+  background: var(--bg);
+}
+
+.skeleton-step__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.skeleton-step__index {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  color: var(--secondary);
+}
+
+.skeleton-line {
+  width: 100%;
+  height: 10px;
+  --dither-ink: var(--rule);
+}
+
+.skeleton-line--short {
+  width: 62%;
+}
+
+.assistant-side {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+}
+
+.side-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: clamp(16px, 3vw, 24px);
+  border: var(--rule-hair) solid var(--rule);
+  border-top: var(--rule-strong) solid var(--text);
+  background: var(--surface);
+}
+
+.model-status {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+}
+
+.model-status__title {
+  font-size: clamp(1.25rem, 1.1rem + 0.6vw, 1.75rem);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+}
+
+.side-copy {
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.model-facts {
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.model-fact {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding-block: var(--sp-3);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.model-fact:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.model-fact dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.model-fact dd {
+  font-size: var(--text-14);
+  font-weight: 800;
+  line-height: 1.3;
+  text-align: right;
+  color: var(--text);
+}
+
+@media (min-width: 600px) {
+  .assistant-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 820px) {
+  .assistant-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 3vw, 32px);
+  }
+
+  .assistant-panel {
+    grid-column: 1 / span 8;
+  }
+
+  .assistant-side {
+    grid-column: 9 / span 4;
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 20 5 3Z"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3V6Z"/></symbol>
+  <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16"/><path d="M7 9l3 3-3 3M13 15h4"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9c5-4.5 13-4.5 18 0M6.5 12.5c3.2-2.8 7.8-2.8 11 0M10 16c1.2-1 2.8-1 4 0"/><rect x="11" y="19" width="2" height="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-chip" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10"/><path d="M9 3v4M15 3v4M9 17v4M15 17v4M3 9h4M3 15h4M17 9h4M17 15h4"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24"><path d="M12 3l9 5-9 5-9-5 9-5Z"/><path d="M3 12l9 5 9-5M3 16l9 5 9-5"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-skip" viewBox="0 0 24 24"><path d="M5 5l8 7-8 7V5ZM19 5v14"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="masthead">
+    <div class="frame masthead__inner">
+      <a class="brand" href="start.html" aria-label="AIVA Connect start">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/><rect x="13" y="5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="6" height="6" fill="currentColor"/></svg>
+        <span class="brand__word">AIVA</span>
+        <span class="brand__sub">CONNECT</span>
+      </a>
+      <span class="masthead__meta mono">07 / ASSISTANT</span>
+    </div>
+  </header>
+
+  <nav class="session-nav" aria-label="Session">
+    <div class="frame session-nav__inner">
+      <a class="session-tab" href="remote.html"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg> Remote</a>
+      <a class="session-tab" href="files.html"><svg class="icon" aria-hidden="true"><use href="#i-folder"/></svg> Files</a>
+      <a class="session-tab" href="assistant.html" aria-current="page"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Assistant</a>
+    </div>
+  </nav>
+
+  <div class="states">
+    <main class="state assistant-main" id="loading" aria-busy="true">
+      <div class="frame assistant-grid">
+        <header class="assistant-intro">
+          <span class="eyebrow">CONTROL / ON-DEVICE ASSISTANT</span>
+          <div class="assistant-intro__row">
+            <h1 class="title">Assistant.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Preparing</span>
+          </div>
+          <p class="lead">Preparing a proposal for the command on this phone. Nothing runs until you approve each step.</p>
+        </header>
+
+        <section class="assistant-panel" aria-label="Assistant command and proposed-step gate">
+          <div class="command-block">
+            <div class="panel-head">
+              <span class="eyebrow">COMMAND</span>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Loading proposal</span>
+            </div>
+            <p class="model-line"><span class="glyph glyph--on"></span><span class="model-line__label">On-device model</span><span class="model-line__value">Ready</span></p>
+            <div class="field">
+              <label class="field__label" for="command-loading">Command for this phone</label>
+              <textarea class="input command-input" id="command-loading" rows="3" placeholder="Preparing a proposal…" aria-describedby="command-help-loading" disabled></textarea>
+              <p class="field__help" id="command-help-loading">Preparing proposed steps on this phone. Nothing runs until you approve each step.</p>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn--solid btn--lg" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Preparing</button>
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PROPOSED-STEP GATE</span>
+                <h2 class="gate-title">Proposed steps</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Preparing</span>
+            </div>
+            <p class="sr-only" role="status" aria-live="polite">Preparing proposed steps. Approve and Skip are disabled until the steps arrive.</p>
+            <ol class="skeleton-list" aria-hidden="true">
+              <li class="skeleton-step">
+                <div class="skeleton-step__head"><span class="skeleton-step__index">STEP 01</span><span class="stamp stamp--dashed">Pending</span></div>
+                <span class="skeleton-line dither"></span>
+                <span class="skeleton-line skeleton-line--short dither"></span>
+              </li>
+              <li class="skeleton-step">
+                <div class="skeleton-step__head"><span class="skeleton-step__index">STEP 02</span><span class="stamp stamp--dashed">Pending</span></div>
+                <span class="skeleton-line dither"></span>
+                <span class="skeleton-line skeleton-line--short dither"></span>
+              </li>
+            </ol>
+            <div class="gate-actions">
+              <button class="btn btn--solid" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Approve step</button>
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg> Skip step</button>
+            </div>
+            <p class="gate-note">Step text appears only when the model supplies it. Approve and Skip unlock once the proposed steps arrive.</p>
+          </div>
+        </section>
+
+        <aside class="assistant-side">
+          <section class="side-panel" aria-labelledby="model-title-loading">
+            <div class="panel-head">
+              <span class="eyebrow">ON-DEVICE MODEL</span>
+              <span class="stamp"><span class="glyph glyph--on"></span> On this phone</span>
+            </div>
+            <div class="model-status">
+              <svg class="icon icon--lg" aria-hidden="true"><use href="#i-chip"/></svg>
+              <h2 class="model-status__title" id="model-title-loading">Ready</h2>
+            </div>
+            <p class="side-copy">The model prepares proposed steps on this phone. Nothing runs until you approve each step.</p>
+            <dl class="model-facts">
+              <div class="model-fact"><dt>Where it runs</dt><dd>On this phone</dd></div>
+              <div class="model-fact"><dt>Approval</dt><dd>Every step</dd></div>
+              <div class="model-fact"><dt>Proposals waiting</dt><dd>Preparing</dd></div>
+              <div class="model-fact"><dt>Session</dt><dd>Connection active</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Approve every step.</strong> Steps never run automatically. You can skip any step, and stopping the remote session stops the assistant too.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state assistant-main" id="empty">
+      <div class="frame assistant-grid">
+        <header class="assistant-intro">
+          <span class="eyebrow">CONTROL / ON-DEVICE ASSISTANT</span>
+          <div class="assistant-intro__row">
+            <h1 class="title">No proposals.</h1>
+            <span class="stamp"><span class="glyph glyph--on"></span> Model ready</span>
+          </div>
+          <p class="lead">There are no proposed steps waiting for approval. Enter a new command when you are ready.</p>
+        </header>
+
+        <section class="assistant-panel" aria-label="Assistant command and proposed-step gate">
+          <div class="command-block">
+            <div class="panel-head">
+              <span class="eyebrow">COMMAND</span>
+              <span class="stamp">Ready</span>
+            </div>
+            <p class="model-line"><span class="glyph glyph--on"></span><span class="model-line__label">On-device model</span><span class="model-line__value">Ready</span></p>
+            <div class="field">
+              <label class="field__label" for="command-empty">Command for this phone</label>
+              <textarea class="input command-input" id="command-empty" rows="3" placeholder="Describe what you want to do on the controlled phone" aria-describedby="command-help-empty"></textarea>
+              <p class="field__help" id="command-help-empty">The on-device model proposes steps. Nothing runs until you approve each step.</p>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn--solid btn--lg" type="button"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Prepare steps</button>
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PROPOSED-STEP GATE</span>
+                <h2 class="gate-title">Proposed steps</h2>
+              </div>
+              <span class="stamp">No proposals</span>
+            </div>
+            <div class="empty-block gate-empty" role="status">
+              <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+              <div class="empty-block__body">
+                <p class="empty-block__title">No proposals yet</p>
+                <p class="copy">Proposed steps appear here after the on-device model answers a command. Each step waits for Approve or Skip before it runs.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="assistant-side">
+          <section class="side-panel" aria-labelledby="model-title-empty">
+            <div class="panel-head">
+              <span class="eyebrow">ON-DEVICE MODEL</span>
+              <span class="stamp"><span class="glyph glyph--on"></span> On this phone</span>
+            </div>
+            <div class="model-status">
+              <svg class="icon icon--lg" aria-hidden="true"><use href="#i-chip"/></svg>
+              <h2 class="model-status__title" id="model-title-empty">Ready</h2>
+            </div>
+            <p class="side-copy">The model prepares proposed steps on this phone. Nothing runs until you approve each step.</p>
+            <dl class="model-facts">
+              <div class="model-fact"><dt>Where it runs</dt><dd>On this phone</dd></div>
+              <div class="model-fact"><dt>Approval</dt><dd>Every step</dd></div>
+              <div class="model-fact"><dt>Proposals waiting</dt><dd>None</dd></div>
+              <div class="model-fact"><dt>Session</dt><dd>Connection active</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Approve every step.</strong> Steps never run automatically. You can skip any step, and stopping the remote session stops the assistant too.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state assistant-main" id="error">
+      <div class="frame assistant-grid">
+        <header class="assistant-intro">
+          <span class="eyebrow">CONTROL / ON-DEVICE ASSISTANT</span>
+          <div class="assistant-intro__row">
+            <h1 class="title">Proposal error.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> No proposal</span>
+          </div>
+          <p class="lead">The on-device model did not return proposed steps. Nothing was approved or run.</p>
+        </header>
+
+        <section class="assistant-panel" aria-label="Assistant command and proposed-step gate">
+          <div class="command-block">
+            <div class="panel-head">
+              <span class="eyebrow">COMMAND</span>
+              <span class="stamp stamp--dashed">Try again</span>
+            </div>
+            <p class="model-line"><span class="glyph glyph--on"></span><span class="model-line__label">On-device model</span><span class="model-line__value">Ready</span></p>
+            <div class="field">
+              <label class="field__label" for="command-error">Command for this phone</label>
+              <textarea class="input command-input" id="command-error" rows="3" placeholder="Describe what you want to do on the controlled phone" aria-describedby="command-help-error"></textarea>
+              <p class="field__help" id="command-help-error">Edit the command or try the same command again. Nothing runs until you approve each step.</p>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn--solid btn--lg" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Try again</button>
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PROPOSED-STEP GATE</span>
+                <h2 class="gate-title">Proposed steps</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Error</span>
+            </div>
+            <div class="notice" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Couldn’t prepare steps</p>
+                <p class="notice__text">The on-device model did not return a proposal. Nothing was proposed, approved, or run. Try the command again.</p>
+              </div>
+            </div>
+            <div class="gate-actions">
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Approve step</button>
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg> Skip step</button>
+            </div>
+            <p class="gate-note">Approve and Skip are unavailable because there is no proposed step.</p>
+          </div>
+        </section>
+
+        <aside class="assistant-side">
+          <section class="side-panel" aria-labelledby="model-title-error">
+            <div class="panel-head">
+              <span class="eyebrow">ON-DEVICE MODEL</span>
+              <span class="stamp"><span class="glyph glyph--on"></span> On this phone</span>
+            </div>
+            <div class="model-status">
+              <svg class="icon icon--lg" aria-hidden="true"><use href="#i-chip"/></svg>
+              <h2 class="model-status__title" id="model-title-error">Ready</h2>
+            </div>
+            <p class="side-copy">The model prepares proposed steps on this phone. Nothing runs until you approve each step.</p>
+            <dl class="model-facts">
+              <div class="model-fact"><dt>Where it runs</dt><dd>On this phone</dd></div>
+              <div class="model-fact"><dt>Approval</dt><dd>Every step</dd></div>
+              <div class="model-fact"><dt>Proposals waiting</dt><dd>None</dd></div>
+              <div class="model-fact"><dt>Session</dt><dd>Connection active</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Approve every step.</strong> Steps never run automatically. You can skip any step, and stopping the remote session stops the assistant too.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state assistant-main" id="offline">
+      <div class="frame assistant-grid">
+        <header class="assistant-intro">
+          <span class="eyebrow">CONTROL / ON-DEVICE ASSISTANT</span>
+          <div class="assistant-intro__row">
+            <h1 class="title">Connection lost.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> No Wi-Fi</span>
+          </div>
+          <p class="lead">Wi-Fi disconnected, so the assistant can’t act on the controlled phone. No step can be sent while offline.</p>
+        </header>
+
+        <section class="assistant-panel" aria-label="Assistant command and proposed-step gate">
+          <div class="command-block">
+            <div class="panel-head">
+              <span class="eyebrow">COMMAND</span>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Offline</span>
+            </div>
+            <p class="model-line"><span class="glyph glyph--on"></span><span class="model-line__label">On-device model</span><span class="model-line__value">Ready</span></p>
+            <div class="field">
+              <label class="field__label" for="command-offline">Command for this phone</label>
+              <textarea class="input command-input" id="command-offline" rows="3" placeholder="Reconnect to Wi-Fi to continue" aria-describedby="command-help-offline" disabled></textarea>
+              <p class="field__help" id="command-help-offline">Commands stay disabled until Wi-Fi is back and a new session is approved.</p>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn--solid btn--lg" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Prepare steps</button>
+              <a class="btn btn--lg" href="nearby.html">Find a phone</a>
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PROPOSED-STEP GATE</span>
+                <h2 class="gate-title">Proposed steps</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Inactive</span>
+            </div>
+            <div class="notice" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Wi-Fi disconnected</p>
+                <p class="notice__text">The session to the controlled phone ended. Reconnect to the same Wi-Fi and pair again before any step can be proposed, approved, or run.</p>
+              </div>
+            </div>
+            <div class="gate-actions">
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Approve step</button>
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg> Skip step</button>
+            </div>
+            <p class="gate-note">No step is running while this phone is offline.</p>
+          </div>
+        </section>
+
+        <aside class="assistant-side">
+          <section class="side-panel" aria-labelledby="model-title-offline">
+            <div class="panel-head">
+              <span class="eyebrow">ON-DEVICE MODEL</span>
+              <span class="stamp"><span class="glyph glyph--on"></span> On this phone</span>
+            </div>
+            <div class="model-status">
+              <svg class="icon icon--lg" aria-hidden="true"><use href="#i-chip"/></svg>
+              <h2 class="model-status__title" id="model-title-offline">Ready</h2>
+            </div>
+            <p class="side-copy">The model runs on this phone, but the remote session is not connected. No step can run without a connection.</p>
+            <dl class="model-facts">
+              <div class="model-fact"><dt>Where it runs</dt><dd>On this phone</dd></div>
+              <div class="model-fact"><dt>Approval</dt><dd>Every step</dd></div>
+              <div class="model-fact"><dt>Proposals waiting</dt><dd>None</dd></div>
+              <div class="model-fact"><dt>Session</dt><dd>Not connected</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Approve every step.</strong> Steps never run automatically. You can skip any step, and stopping the remote session stops the assistant too.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state assistant-main" id="permission">
+      <div class="frame assistant-grid">
+        <header class="assistant-intro">
+          <span class="eyebrow">CONTROL / ON-DEVICE ASSISTANT</span>
+          <div class="assistant-intro__row">
+            <h1 class="title">Control needed.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Control missing</span>
+          </div>
+          <p class="lead">The host approved View only, so the assistant can’t send input to the controlled phone. No step can run until Control is approved.</p>
+        </header>
+
+        <section class="assistant-panel" aria-label="Assistant command and proposed-step gate">
+          <div class="command-block">
+            <div class="panel-head">
+              <span class="eyebrow">COMMAND</span>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Blocked</span>
+            </div>
+            <p class="model-line"><span class="glyph glyph--on"></span><span class="model-line__label">On-device model</span><span class="model-line__value">Ready</span></p>
+            <div class="field">
+              <label class="field__label" for="command-permission">Command for this phone</label>
+              <textarea class="input command-input" id="command-permission" rows="3" placeholder="Control permission is required" aria-describedby="command-help-permission" disabled></textarea>
+              <p class="field__help" id="command-help-permission">Ask the host to approve Control for this session. View-only sessions cannot run assistant steps.</p>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn--solid btn--lg" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Prepare steps</button>
+              <a class="btn btn--lg" href="remote.html#view">Back to Remote</a>
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PROPOSED-STEP GATE</span>
+                <h2 class="gate-title">Proposed steps</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Blocked</span>
+            </div>
+            <div class="notice" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Control permission is missing</p>
+                <p class="notice__text">The host must approve Control on the controlled phone before the assistant can act. No steps are proposed or running in this view-only session.</p>
+              </div>
+            </div>
+            <div class="gate-actions">
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Approve step</button>
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg> Skip step</button>
+            </div>
+            <p class="gate-note">Approve and Skip stay disabled until Control is approved on the host.</p>
+          </div>
+        </section>
+
+        <aside class="assistant-side">
+          <section class="side-panel" aria-labelledby="model-title-permission">
+            <div class="panel-head">
+              <span class="eyebrow">ON-DEVICE MODEL</span>
+              <span class="stamp"><span class="glyph glyph--on"></span> On this phone</span>
+            </div>
+            <div class="model-status">
+              <svg class="icon icon--lg" aria-hidden="true"><use href="#i-chip"/></svg>
+              <h2 class="model-status__title" id="model-title-permission">Ready</h2>
+            </div>
+            <p class="side-copy">The model is available on this phone, but the host has not granted Control for this session. Steps can’t run.</p>
+            <dl class="model-facts">
+              <div class="model-fact"><dt>Where it runs</dt><dd>On this phone</dd></div>
+              <div class="model-fact"><dt>Approval</dt><dd>Every step</dd></div>
+              <div class="model-fact"><dt>Proposals waiting</dt><dd>None</dd></div>
+              <div class="model-fact"><dt>Session</dt><dd>View only</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Approve every step.</strong> Steps never run automatically. You can skip any step, and stopping the remote session stops the assistant too.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state assistant-main" id="model-loading" aria-busy="true">
+      <div class="frame assistant-grid">
+        <header class="assistant-intro">
+          <span class="eyebrow">CONTROL / ON-DEVICE ASSISTANT</span>
+          <div class="assistant-intro__row">
+            <h1 class="title">Assistant.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Model loading</span>
+          </div>
+          <p class="lead">Loading the on-device model. Commands stay disabled until it is ready, and nothing is proposed or running.</p>
+        </header>
+
+        <section class="assistant-panel" aria-label="Assistant command and proposed-step gate">
+          <div class="command-block">
+            <div class="panel-head">
+              <span class="eyebrow">COMMAND</span>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Waiting</span>
+            </div>
+            <p class="model-line"><span class="glyph glyph--wait"></span><span class="model-line__label">On-device model</span><span class="model-line__value">Loading</span></p>
+            <div class="field">
+              <label class="field__label" for="command-model-loading">Command for this phone</label>
+              <textarea class="input command-input" id="command-model-loading" rows="3" placeholder="Loading the on-device model…" aria-describedby="command-help-model-loading" disabled></textarea>
+              <p class="field__help" id="command-help-model-loading">Commands become available when the on-device model is ready.</p>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn--solid btn--lg" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Prepare steps</button>
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PROPOSED-STEP GATE</span>
+                <h2 class="gate-title">Proposed steps</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Waiting</span>
+            </div>
+            <div class="empty-block gate-empty" role="status" aria-live="polite">
+              <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+              <div class="empty-block__body">
+                <p class="empty-block__title">Waiting for the model</p>
+                <p class="copy">No command can be prepared while the on-device model is loading. No steps are waiting for approval.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="assistant-side">
+          <section class="side-panel" aria-labelledby="model-title-model-loading">
+            <div class="panel-head">
+              <span class="eyebrow">ON-DEVICE MODEL</span>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Loading</span>
+            </div>
+            <div class="model-status">
+              <svg class="icon icon--lg" aria-hidden="true"><use href="#i-chip"/></svg>
+              <h2 class="model-status__title" id="model-title-model-loading">Loading</h2>
+            </div>
+            <p class="side-copy">The on-device model is loading on this phone. Commands and step approval stay disabled until it is ready.</p>
+            <dl class="model-facts">
+              <div class="model-fact"><dt>Where it runs</dt><dd>On this phone</dd></div>
+              <div class="model-fact"><dt>Approval</dt><dd>Every step</dd></div>
+              <div class="model-fact"><dt>Proposals waiting</dt><dd>None</dd></div>
+              <div class="model-fact"><dt>Session</dt><dd>Connection active</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Approve every step.</strong> Steps never run automatically. You can skip any step, and stopping the remote session stops the assistant too.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state assistant-main" id="model-unavailable">
+      <div class="frame assistant-grid">
+        <header class="assistant-intro">
+          <span class="eyebrow">CONTROL / ON-DEVICE ASSISTANT</span>
+          <div class="assistant-intro__row">
+            <h1 class="title">Assistant unavailable.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Unavailable</span>
+          </div>
+          <p class="lead">The on-device model is unavailable on this phone. Commands can’t be prepared and no steps are running.</p>
+        </header>
+
+        <section class="assistant-panel" aria-label="Assistant command and proposed-step gate">
+          <div class="command-block">
+            <div class="panel-head">
+              <span class="eyebrow">COMMAND</span>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Unavailable</span>
+            </div>
+            <p class="model-line"><span class="glyph glyph--off"></span><span class="model-line__label">On-device model</span><span class="model-line__value">Unavailable</span></p>
+            <div class="field">
+              <label class="field__label" for="command-model-unavailable">Command for this phone</label>
+              <textarea class="input command-input" id="command-model-unavailable" rows="3" placeholder="On-device model unavailable" aria-describedby="command-help-model-unavailable" disabled></textarea>
+              <p class="field__help" id="command-help-model-unavailable">Commands are disabled because the on-device model is not available.</p>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn--solid btn--lg" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Prepare steps</button>
+              <a class="btn btn--lg" href="remote.html">Back to Remote</a>
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PROPOSED-STEP GATE</span>
+                <h2 class="gate-title">Proposed steps</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Unavailable</span>
+            </div>
+            <div class="notice" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-chip"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">No proposals can be prepared</p>
+                <p class="notice__text">The on-device model is unavailable on this phone. Nothing was proposed, approved, or run. Try again later, or use Remote directly.</p>
+              </div>
+            </div>
+            <div class="gate-actions">
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Approve step</button>
+              <button class="btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-skip"/></svg> Skip step</button>
+            </div>
+            <p class="gate-note">Approve and Skip stay disabled because the on-device model is unavailable.</p>
+          </div>
+        </section>
+
+        <aside class="assistant-side">
+          <section class="side-panel" aria-labelledby="model-title-model-unavailable">
+            <div class="panel-head">
+              <span class="eyebrow">ON-DEVICE MODEL</span>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> On this phone</span>
+            </div>
+            <div class="model-status">
+              <svg class="icon icon--lg" aria-hidden="true"><use href="#i-chip"/></svg>
+              <h2 class="model-status__title" id="model-title-model-unavailable">Unavailable</h2>
+            </div>
+            <p class="side-copy">The on-device model is not available on this phone. No commands can be prepared, and no steps can run.</p>
+            <dl class="model-facts">
+              <div class="model-fact"><dt>Where it runs</dt><dd>On this phone</dd></div>
+              <div class="model-fact"><dt>Approval</dt><dd>Every step</dd></div>
+              <div class="model-fact"><dt>Proposals waiting</dt><dd>None</dd></div>
+              <div class="model-fact"><dt>Session</dt><dd>Connection active</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Approve every step.</strong> Steps never run automatically. You can skip any step, and stopping the remote session stops the assistant too.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state state--default assistant-main" id="default">
+      <div class="frame assistant-grid">
+        <header class="assistant-intro">
+          <span class="eyebrow">CONTROL / ON-DEVICE ASSISTANT</span>
+          <div class="assistant-intro__row">
+            <h1 class="title">Assistant.</h1>
+            <span class="stamp"><span class="glyph glyph--on"></span> Model ready</span>
+          </div>
+          <p class="lead">Describe a task for the controlled phone. The on-device model proposes steps; every step waits for your approval before it runs.</p>
+        </header>
+
+        <section class="assistant-panel" aria-label="Assistant command and proposed-step gate">
+          <div class="command-block">
+            <div class="panel-head">
+              <span class="eyebrow">COMMAND</span>
+              <span class="stamp">Ready</span>
+            </div>
+            <p class="model-line"><span class="glyph glyph--on"></span><span class="model-line__label">On-device model</span><span class="model-line__value">Ready</span></p>
+            <div class="field">
+              <label class="field__label" for="command-default">Command for this phone</label>
+              <textarea class="input command-input" id="command-default" rows="3" placeholder="Describe what you want to do on the controlled phone" aria-describedby="command-help-default"></textarea>
+              <p class="field__help" id="command-help-default">The on-device model proposes steps. Nothing runs until you approve each step.</p>
+            </div>
+            <div class="command-actions">
+              <button class="btn btn--solid btn--lg" type="button"><svg class="icon" aria-hidden="true"><use href="#i-terminal"/></svg> Prepare steps</button>
+            </div>
+          </div>
+
+          <div class="gate">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PROPOSED-STEP GATE</span>
+                <h2 class="gate-title">Proposed steps</h2>
+              </div>
+              <span class="stamp">No proposals</span>
+            </div>
+            <div class="empty-block gate-empty" role="status">
+              <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+              <div class="empty-block__body">
+                <p class="empty-block__title">No proposals yet</p>
+                <p class="copy">Proposed steps appear here after the on-device model answers a command. Each step waits for Approve or Skip before it runs.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <aside class="assistant-side">
+          <section class="side-panel" aria-labelledby="model-title-default">
+            <div class="panel-head">
+              <span class="eyebrow">ON-DEVICE MODEL</span>
+              <span class="stamp"><span class="glyph glyph--on"></span> On this phone</span>
+            </div>
+            <div class="model-status">
+              <svg class="icon icon--lg" aria-hidden="true"><use href="#i-chip"/></svg>
+              <h2 class="model-status__title" id="model-title-default">Ready</h2>
+            </div>
+            <p class="side-copy">The model prepares proposed steps on this phone. Nothing runs until you approve each step.</p>
+            <dl class="model-facts">
+              <div class="model-fact"><dt>Where it runs</dt><dd>On this phone</dd></div>
+              <div class="model-fact"><dt>Approval</dt><dd>Every step</dd></div>
+              <div class="model-fact"><dt>Proposals waiting</dt><dd>None</dd></div>
+              <div class="model-fact"><dt>Session</dt><dd>Connection active</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Approve every step.</strong> Steps never run automatically. You can skip any step, and stopping the remote session stops the assistant too.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>

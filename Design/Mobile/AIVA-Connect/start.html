@@ -1,0 +1,693 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AIVA Connect — Start</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+.start-main {
+  padding-top: clamp(20px, 4vw, 36px);
+  padding-bottom: clamp(40px, 7vw, 72px);
+}
+
+.start-layout {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(12px, 2vw, 24px);
+  row-gap: clamp(16px, 3vw, 24px);
+}
+
+.start-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.start-heading .title {
+  max-width: 11ch;
+}
+
+.start-heading .lead {
+  max-width: 34ch;
+}
+
+.robot-plate {
+  grid-column: 2 / -1;
+  justify-self: end;
+  width: clamp(220px, 64vw, 360px);
+  margin: 0;
+}
+
+.robot-plate__frame {
+  padding: 10px 10px 8px;
+  border: var(--rule-hair) solid var(--rule);
+  background: #0A0A0A;
+}
+
+.robot-plate figcaption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--sp-1) var(--sp-3);
+  padding-top: var(--sp-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.wifi-card {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  padding: var(--sp-3) var(--sp-4);
+  border: var(--rule-hair) solid var(--rule);
+  border-left: var(--rule-strong) solid var(--text);
+  background: var(--surface);
+}
+
+.wifi-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.wifi-card__label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.wifi-card__status {
+  font-size: var(--text-16);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.wifi-card__note {
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--secondary);
+}
+
+.roles {
+  grid-column: 1 / -1;
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.role {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 48px;
+  align-items: center;
+  column-gap: var(--sp-3);
+  min-height: 84px;
+  padding: var(--sp-3) var(--sp-1);
+  border-bottom: var(--rule-hair) solid var(--rule);
+  color: var(--text);
+  text-decoration: none;
+  transition: background-color var(--dur-fast) var(--ease-linear);
+}
+
+.role:hover {
+  background: var(--surface);
+}
+
+.role__index {
+  align-self: start;
+  padding-top: 5px;
+  font-size: var(--text-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}
+
+.role__title {
+  display: block;
+  font-size: clamp(1.125rem, 1.02rem + 0.55vw, 1.4rem);
+  font-weight: 800;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+.role__desc {
+  display: block;
+  margin-top: 5px;
+  font-size: var(--text-14);
+  line-height: 1.35;
+  color: var(--secondary);
+}
+
+.role__arrow {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: var(--rule-hair) solid var(--text);
+  border-radius: var(--radius-1);
+  transition:
+    background-color var(--dur-fast) var(--ease-linear),
+    color var(--dur-fast) var(--ease-linear);
+}
+
+.role:hover .role__arrow {
+  background: var(--text);
+  color: var(--bg);
+}
+
+.role--disabled {
+  cursor: not-allowed;
+  color: var(--muted);
+}
+
+.role--disabled .role__title {
+  color: var(--muted);
+}
+
+.role--disabled .role__desc {
+  color: var(--muted);
+}
+
+.role--disabled .role__arrow {
+  border-style: dashed;
+  border-color: var(--rule);
+  color: var(--muted);
+}
+
+.start-trust {
+  grid-column: 1 / -1;
+}
+
+.state-note {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3) 0;
+  border-top: var(--rule-hair) solid var(--rule);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.state-note .dither-box {
+  width: 64px;
+  height: 64px;
+  padding: 6px;
+}
+
+.state-note__title {
+  font-size: var(--text-16);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.state-note__text {
+  margin-top: 2px;
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--secondary);
+}
+
+.state-actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.state-actions .btn {
+  flex: 1 1 auto;
+}
+
+@media (min-width: 600px) {
+  .start-layout {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    column-gap: clamp(16px, 3vw, 28px);
+    row-gap: clamp(20px, 3vw, 28px);
+  }
+
+  .start-heading {
+    grid-column: 1 / span 4;
+    grid-row: 1;
+    align-self: end;
+  }
+
+  .robot-plate {
+    grid-column: 5 / span 4;
+    grid-row: 1 / span 2;
+    align-self: start;
+    width: 100%;
+  }
+
+  .wifi-card {
+    grid-column: 1 / span 4;
+    grid-row: 2;
+    align-self: start;
+  }
+
+  .roles {
+    grid-column: 1 / span 4;
+    grid-row: 3;
+  }
+
+  .start-trust {
+    grid-column: 5 / span 4;
+    grid-row: 3;
+    align-self: end;
+  }
+
+  .state-note,
+  .state-actions {
+    grid-column: 1 / span 4;
+    grid-row: 3;
+  }
+
+  .roles ~ .state-note,
+  .roles ~ .state-actions {
+    grid-row: auto;
+  }
+}
+
+@media (min-width: 820px) {
+  .start-layout {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 3vw, 36px);
+    row-gap: clamp(24px, 3vw, 32px);
+  }
+
+  .start-heading {
+    grid-column: 1 / span 6;
+  }
+
+  .robot-plate {
+    grid-column: 8 / span 5;
+    grid-row: 1 / span 2;
+  }
+
+  .wifi-card {
+    grid-column: 1 / span 5;
+    grid-row: 2;
+  }
+
+  .roles {
+    grid-column: 1 / span 6;
+    grid-row: 3;
+  }
+
+  .start-trust {
+    grid-column: 8 / span 5;
+    grid-row: 3;
+  }
+
+  .state-note,
+  .state-actions {
+    grid-column: 1 / span 5;
+    grid-row: 3;
+  }
+
+  .roles ~ .state-note,
+  .roles ~ .state-actions {
+    grid-column: 8 / span 5;
+    grid-row: 3;
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9c5-4.5 13-4.5 18 0M6.5 12.5c3.2-2.8 7.8-2.8 11 0M10 16c1.2-1 2.8-1 4 0"/><rect x="11" y="19" width="2" height="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="masthead">
+    <div class="frame masthead__inner">
+      <a class="brand" href="start.html" aria-label="AIVA Connect start">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/><rect x="13" y="5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="6" height="6" fill="currentColor"/></svg>
+        <span class="brand__word">AIVA</span>
+        <span class="brand__sub">CONNECT</span>
+      </a>
+      <span class="masthead__meta mono">01 / START</span>
+    </div>
+  </header>
+
+  <div class="states">
+    <main class="state start-main" id="loading" aria-busy="true">
+      <div class="frame start-layout">
+        <div class="start-heading">
+          <span class="eyebrow">LOCAL WI-FI / TWO ROLES</span>
+          <h1 class="title">Your phone, two places.</h1>
+          <p class="lead">Choose how this phone joins a session on the same Wi-Fi network.</p>
+        </div>
+
+        <figure class="robot-plate">
+          <div class="robot-plate__frame">
+            <div class="robot-viewer" data-robot-viewer>
+              <div class="robot-viewer__card">
+                <div class="robot-viewer__face robot-viewer__face--front">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="Wheeled robot model with a camera, distance sensor, and four wheels." draggable="false">
+                </div>
+                <div class="robot-viewer__face robot-viewer__face--back" aria-hidden="true">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="" draggable="false">
+                </div>
+              </div>
+              <output class="robot-viewer__angle" data-robot-angle>000°</output>
+            </div>
+          </div>
+          <figcaption><span>ROBOT MODEL</span><span>AIVA / 01</span><span class="robot-viewer__hint">DRAG TO ROTATE 360°</span></figcaption>
+        </figure>
+
+        <div class="wifi-card" role="status" aria-live="polite">
+          <div class="wifi-card__top">
+            <span class="eyebrow wifi-card__label"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg> Network</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Checking</span>
+          </div>
+          <p class="wifi-card__status">Checking Wi-Fi status…</p>
+          <p class="wifi-card__note">Roles unlock when this phone confirms a Wi-Fi connection.</p>
+        </div>
+
+        <div class="state-note">
+          <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+          <div>
+            <p class="state-note__title">Checking this phone</p>
+            <p class="state-note__text">Reading Wi-Fi and local-network status.</p>
+          </div>
+        </div>
+
+        <nav class="roles" aria-label="Choose how to use this phone">
+          <div class="role role--disabled" aria-disabled="true">
+            <span class="role__index mono">01</span>
+            <span><span class="role__title">Host this phone</span><span class="role__desc">Share this screen and approved files with another phone on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+          <div class="role role--disabled" aria-disabled="true">
+            <span class="role__index mono">02</span>
+            <span><span class="role__title">Control another phone</span><span class="role__desc">View and control a phone that approves you on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </nav>
+
+        <div class="start-trust trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Approval first.</strong> Every session needs approval on the other phone and ends automatically. Stop sharing at any time.</p>
+        </div>
+      </div>
+    </main>
+
+    <main class="state start-main" id="empty">
+      <div class="frame start-layout">
+        <div class="start-heading">
+          <span class="eyebrow">LOCAL WI-FI / TWO ROLES</span>
+          <h1 class="title">Your phone, two places.</h1>
+          <p class="lead">Choose how this phone joins a session on the same Wi-Fi network.</p>
+        </div>
+
+        <figure class="robot-plate">
+          <div class="robot-plate__frame">
+            <div class="robot-viewer" data-robot-viewer>
+              <div class="robot-viewer__card">
+                <div class="robot-viewer__face robot-viewer__face--front">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="Wheeled robot model with a camera, distance sensor, and four wheels." draggable="false">
+                </div>
+                <div class="robot-viewer__face robot-viewer__face--back" aria-hidden="true">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="" draggable="false">
+                </div>
+              </div>
+              <output class="robot-viewer__angle" data-robot-angle>000°</output>
+            </div>
+          </div>
+          <figcaption><span>ROBOT MODEL</span><span>AIVA / 01</span><span class="robot-viewer__hint">DRAG TO ROTATE 360°</span></figcaption>
+        </figure>
+
+        <div class="wifi-card">
+          <div class="wifi-card__top">
+            <span class="eyebrow wifi-card__label"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg> Network</span>
+            <span class="stamp"><span class="glyph glyph--on"></span> Wi-Fi active</span>
+          </div>
+          <p class="wifi-card__status">Wi-Fi connected</p>
+          <p class="wifi-card__note">Same Wi-Fi is required on both phones. Network name is supplied by the app.</p>
+        </div>
+
+        <div class="state-note">
+          <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+          <div>
+            <p class="state-note__title">Nothing to resume</p>
+            <p class="state-note__text">No recent session on this phone. Choose a role to begin.</p>
+          </div>
+        </div>
+
+        <nav class="roles" aria-label="Choose how to use this phone">
+          <a class="role" href="host.html">
+            <span class="role__index mono">01</span>
+            <span><span class="role__title">Host this phone</span><span class="role__desc">Share this screen and approved files with another phone on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="role" href="nearby.html">
+            <span class="role__index mono">02</span>
+            <span><span class="role__title">Control another phone</span><span class="role__desc">View and control a phone that approves you on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+        </nav>
+
+        <div class="start-trust trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Approval first.</strong> Every session needs approval on the other phone and ends automatically. Stop sharing at any time.</p>
+        </div>
+      </div>
+    </main>
+
+    <main class="state start-main" id="error">
+      <div class="frame start-layout">
+        <div class="start-heading">
+          <span class="eyebrow">LOCAL WI-FI / TWO ROLES</span>
+          <h1 class="title">Your phone, two places.</h1>
+          <p class="lead">Choose how this phone joins a session on the same Wi-Fi network.</p>
+        </div>
+
+        <figure class="robot-plate">
+          <div class="robot-plate__frame">
+            <div class="robot-viewer" data-robot-viewer>
+              <div class="robot-viewer__card">
+                <div class="robot-viewer__face robot-viewer__face--front">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="Wheeled robot model with a camera, distance sensor, and four wheels." draggable="false">
+                </div>
+                <div class="robot-viewer__face robot-viewer__face--back" aria-hidden="true">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="" draggable="false">
+                </div>
+              </div>
+              <output class="robot-viewer__angle" data-robot-angle>000°</output>
+            </div>
+          </div>
+          <figcaption><span>ROBOT MODEL</span><span>AIVA / 01</span><span class="robot-viewer__hint">DRAG TO ROTATE 360°</span></figcaption>
+        </figure>
+
+        <div class="wifi-card" role="alert">
+          <div class="wifi-card__top">
+            <span class="eyebrow wifi-card__label"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg> Network</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Status unavailable</span>
+          </div>
+          <p class="wifi-card__status">Couldn’t check Wi-Fi status</p>
+          <p class="wifi-card__note">The network check did not complete. Retry before choosing a role.</p>
+        </div>
+
+        <div class="state-actions">
+          <a class="btn btn--solid" href="start.html"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Retry check</a>
+        </div>
+
+        <nav class="roles" aria-label="Choose how to use this phone">
+          <div class="role role--disabled" aria-disabled="true">
+            <span class="role__index mono">01</span>
+            <span><span class="role__title">Host this phone</span><span class="role__desc">Share this screen and approved files with another phone on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+          <div class="role role--disabled" aria-disabled="true">
+            <span class="role__index mono">02</span>
+            <span><span class="role__title">Control another phone</span><span class="role__desc">View and control a phone that approves you on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </nav>
+
+        <div class="start-trust trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Approval first.</strong> Every session needs approval on the other phone and ends automatically. Stop sharing at any time.</p>
+        </div>
+      </div>
+    </main>
+
+    <main class="state start-main" id="offline">
+      <div class="frame start-layout">
+        <div class="start-heading">
+          <span class="eyebrow">LOCAL WI-FI / TWO ROLES</span>
+          <h1 class="title">Your phone, two places.</h1>
+          <p class="lead">Choose how this phone joins a session on the same Wi-Fi network.</p>
+        </div>
+
+        <figure class="robot-plate">
+          <div class="robot-plate__frame">
+            <div class="robot-viewer" data-robot-viewer>
+              <div class="robot-viewer__card">
+                <div class="robot-viewer__face robot-viewer__face--front">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="Wheeled robot model with a camera, distance sensor, and four wheels." draggable="false">
+                </div>
+                <div class="robot-viewer__face robot-viewer__face--back" aria-hidden="true">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="" draggable="false">
+                </div>
+              </div>
+              <output class="robot-viewer__angle" data-robot-angle>000°</output>
+            </div>
+          </div>
+          <figcaption><span>ROBOT MODEL</span><span>AIVA / 01</span><span class="robot-viewer__hint">DRAG TO ROTATE 360°</span></figcaption>
+        </figure>
+
+        <div class="wifi-card" role="status">
+          <div class="wifi-card__top">
+            <span class="eyebrow wifi-card__label"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg> Network</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> No Wi-Fi</span>
+          </div>
+          <p class="wifi-card__status">No Wi-Fi connection</p>
+          <p class="wifi-card__note">Connect this phone to Wi-Fi to host or control another phone.</p>
+        </div>
+
+        <nav class="roles" aria-label="Choose how to use this phone">
+          <div class="role role--disabled" aria-disabled="true">
+            <span class="role__index mono">01</span>
+            <span><span class="role__title">Host this phone</span><span class="role__desc">Share this screen and approved files with another phone on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+          <div class="role role--disabled" aria-disabled="true">
+            <span class="role__index mono">02</span>
+            <span><span class="role__title">Control another phone</span><span class="role__desc">View and control a phone that approves you on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </nav>
+
+        <div class="start-trust trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Approval first.</strong> Every session needs approval on the other phone and ends automatically. Stop sharing at any time.</p>
+        </div>
+      </div>
+    </main>
+
+    <main class="state start-main" id="permission">
+      <div class="frame start-layout">
+        <div class="start-heading">
+          <span class="eyebrow">LOCAL WI-FI / TWO ROLES</span>
+          <h1 class="title">Your phone, two places.</h1>
+          <p class="lead">Choose how this phone joins a session on the same Wi-Fi network.</p>
+        </div>
+
+        <figure class="robot-plate">
+          <div class="robot-plate__frame">
+            <div class="robot-viewer" data-robot-viewer>
+              <div class="robot-viewer__card">
+                <div class="robot-viewer__face robot-viewer__face--front">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="Wheeled robot model with a camera, distance sensor, and four wheels." draggable="false">
+                </div>
+                <div class="robot-viewer__face robot-viewer__face--back" aria-hidden="true">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="" draggable="false">
+                </div>
+              </div>
+              <output class="robot-viewer__angle" data-robot-angle>000°</output>
+            </div>
+          </div>
+          <figcaption><span>ROBOT MODEL</span><span>AIVA / 01</span><span class="robot-viewer__hint">DRAG TO ROTATE 360°</span></figcaption>
+        </figure>
+
+        <div class="wifi-card" role="alert">
+          <div class="wifi-card__top">
+            <span class="eyebrow wifi-card__label"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg> Network</span>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Permission needed</span>
+          </div>
+          <p class="wifi-card__status">Local network access is off</p>
+          <p class="wifi-card__note">Allow local network access in system settings so this phone can connect to nearby phones.</p>
+        </div>
+
+        <nav class="roles" aria-label="Choose how to use this phone">
+          <div class="role role--disabled" aria-disabled="true">
+            <span class="role__index mono">01</span>
+            <span><span class="role__title">Host this phone</span><span class="role__desc">Share this screen and approved files with another phone on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+          <div class="role role--disabled" aria-disabled="true">
+            <span class="role__index mono">02</span>
+            <span><span class="role__title">Control another phone</span><span class="role__desc">View and control a phone that approves you on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </div>
+        </nav>
+
+        <div class="start-trust trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Approval first.</strong> Every session needs approval on the other phone and ends automatically. Stop sharing at any time.</p>
+        </div>
+      </div>
+    </main>
+
+    <main class="state state--default start-main" id="default">
+      <div class="frame start-layout">
+        <div class="start-heading">
+          <span class="eyebrow">LOCAL WI-FI / TWO ROLES</span>
+          <h1 class="title">Your phone, two places.</h1>
+          <p class="lead">Choose how this phone joins a session on the same Wi-Fi network.</p>
+        </div>
+
+        <figure class="robot-plate">
+          <div class="robot-plate__frame">
+            <div class="robot-viewer" data-robot-viewer>
+              <div class="robot-viewer__card">
+                <div class="robot-viewer__face robot-viewer__face--front">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="Wheeled robot model with a camera, distance sensor, and four wheels." draggable="false">
+                </div>
+                <div class="robot-viewer__face robot-viewer__face--back" aria-hidden="true">
+                  <img src="assets/robot-model.webp" width="720" height="540" alt="" draggable="false">
+                </div>
+              </div>
+              <output class="robot-viewer__angle" data-robot-angle>000°</output>
+            </div>
+          </div>
+          <figcaption><span>ROBOT MODEL</span><span>AIVA / 01</span><span class="robot-viewer__hint">DRAG TO ROTATE 360°</span></figcaption>
+        </figure>
+
+        <div class="wifi-card">
+          <div class="wifi-card__top">
+            <span class="eyebrow wifi-card__label"><svg class="icon icon--sm" aria-hidden="true"><use href="#i-wifi"/></svg> Network</span>
+            <span class="stamp"><span class="glyph glyph--on"></span> Wi-Fi active</span>
+          </div>
+          <p class="wifi-card__status">Wi-Fi connected</p>
+          <p class="wifi-card__note">Same Wi-Fi is required on both phones. Network name is supplied by the app.</p>
+        </div>
+
+        <nav class="roles" aria-label="Choose how to use this phone">
+          <a class="role" href="host.html">
+            <span class="role__index mono">01</span>
+            <span><span class="role__title">Host this phone</span><span class="role__desc">Share this screen and approved files with another phone on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+          <a class="role" href="nearby.html">
+            <span class="role__index mono">02</span>
+            <span><span class="role__title">Control another phone</span><span class="role__desc">View and control a phone that approves you on this Wi-Fi.</span></span>
+            <span class="role__arrow" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></span>
+          </a>
+        </nav>
+
+        <div class="start-trust trust">
+          <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+          <p><strong>Approval first.</strong> Every session needs approval on the other phone and ends automatically. Stop sharing at any time.</p>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+<script src="assets/robot-viewer.js" defer></script>
+</body>
+</html>

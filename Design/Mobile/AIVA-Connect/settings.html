@@ -1,0 +1,719 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AIVA Connect — Settings</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+body {
+  position: relative;
+}
+
+.settings-main {
+  padding-top: clamp(20px, 4vw, 36px);
+  padding-bottom: clamp(48px, 8vw, 88px);
+}
+
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(12px, 2vw, 24px);
+  row-gap: var(--stack-gap);
+}
+
+.settings-intro {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.settings-intro__row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.settings-intro .title {
+  max-width: 11ch;
+}
+
+.settings-intro .lead {
+  max-width: 52ch;
+}
+
+.settings-col {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+
+.settings-side {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--stack-gap);
+}
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: clamp(16px, 3vw, 24px);
+  border: var(--rule-hair) solid var(--rule);
+  border-top: var(--rule-strong) solid var(--text);
+  background: var(--surface);
+}
+
+.panel-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+}
+
+.panel-title {
+  margin-top: 4px;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.panel-copy {
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.panel-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.panel-actions .btn {
+  flex: 0 1 auto;
+}
+
+.detail-list,
+.permission-list,
+.fact-list {
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.detail-row {
+  display: grid;
+  grid-template-columns: minmax(96px, 132px) minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: baseline;
+  padding-block: var(--sp-3);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.detail-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.detail-row dt {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1.5;
+  letter-spacing: 0.07em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.detail-row dd {
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.detail-value {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  color: var(--text);
+  font-weight: 800;
+}
+
+.detail-value--soft {
+  color: var(--secondary);
+  font-weight: 500;
+}
+
+.remember-empty {
+  align-items: flex-start;
+  padding-block: var(--sp-2) var(--sp-1);
+}
+
+.remember-empty .dither-box {
+  width: 72px;
+  height: 72px;
+  padding: 6px;
+}
+
+.remember-empty .empty-block__body {
+  gap: var(--sp-2);
+}
+
+.permission-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-block: var(--sp-3);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.permission-row:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.permission-row dt {
+  font-size: var(--text-14);
+  font-weight: 800;
+  line-height: 1.3;
+  color: var(--text);
+}
+
+.permission-row dd {
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--secondary);
+}
+
+.side-note {
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.settings-panel .notice {
+  background: var(--bg);
+}
+
+.forget-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+
+.forget-layer:target {
+  display: flex;
+}
+
+.forget-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgb(10 10 10 / 0.78);
+}
+
+.forget-dialog {
+  position: relative;
+  z-index: 1;
+  width: min(100%, 480px);
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: clamp(16px, 4vw, 24px);
+  border: var(--rule-hair) solid var(--text);
+  border-top: var(--rule-strong) solid var(--text);
+  background: var(--bg);
+  color: var(--text);
+}
+
+.forget-title {
+  font-size: var(--type-subhead);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -0.025em;
+  text-transform: uppercase;
+  text-wrap: balance;
+}
+
+.forget-copy {
+  font-size: var(--text-14);
+  line-height: 1.45;
+  color: var(--secondary);
+}
+
+.forget-record {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  padding: var(--sp-3);
+  border: var(--rule-hair) solid var(--rule);
+  background: var(--surface);
+}
+
+.forget-record__icon {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  flex: none;
+  border: var(--rule-hair) solid var(--secondary);
+}
+
+.forget-record__title {
+  font-size: var(--text-16);
+  font-weight: 800;
+  line-height: 1.25;
+}
+
+.forget-record__meta {
+  margin-top: 2px;
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  line-height: 1.35;
+  color: var(--muted);
+}
+
+.forget-actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+  padding-top: var(--sp-4);
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+body:has(#forget:target) .states,
+body:has(#forget:target) .masthead {
+  pointer-events: none;
+  user-select: none;
+}
+
+@media (min-width: 600px) {
+  .settings-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 820px) {
+  .settings-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 3vw, 32px);
+  }
+
+  .settings-col {
+    grid-column: 1 / span 8;
+  }
+
+  .settings-side {
+    grid-column: 9 / span 4;
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-device" viewBox="0 0 24 24"><rect x="6" y="2" width="12" height="20"/><path d="M10 18h4"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9c5-4.5 13-4.5 18 0M6.5 12.5c3.2-2.8 7.8-2.8 11 0M10 16c1.2-1 2.8-1 4 0"/><rect x="11" y="19" width="2" height="2" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="10"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l2 2M14 9l2 2"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="masthead">
+    <div class="frame masthead__inner">
+      <a class="brand" href="start.html" aria-label="AIVA Connect start">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/><rect x="13" y="5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="6" height="6" fill="currentColor"/></svg>
+        <span class="brand__word">AIVA</span>
+        <span class="brand__sub">CONNECT</span>
+      </a>
+      <span class="masthead__meta mono">08 / SETTINGS</span>
+    </div>
+  </header>
+
+  <div class="states">
+    <main class="state settings-main" id="loading" aria-busy="true">
+      <div class="frame settings-grid">
+        <header class="settings-intro">
+          <span class="eyebrow">THIS PHONE / PREFERENCES</span>
+          <div class="settings-intro__row">
+            <h1 class="title">Settings.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Loading</span>
+          </div>
+          <p class="lead">Loading this phone’s settings and remembered devices. Controls stay disabled until loading finishes.</p>
+        </header>
+
+        <div class="settings-col">
+          <section class="settings-panel" aria-labelledby="loading-panel-title" aria-busy="true">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">SETTINGS</span>
+                <h2 class="panel-title" id="loading-panel-title">Loading this phone</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--wait"></span> Preparing</span>
+            </div>
+            <div class="empty-block" role="status" aria-live="polite">
+              <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+              <div class="empty-block__body">
+                <p class="empty-block__title">Loading settings…</p>
+                <p class="copy">Device name, network status, permissions, and remembered devices appear when loading finishes. Nothing is saved or changed while loading.</p>
+              </div>
+            </div>
+            <div class="field">
+              <label class="field__label" for="device-name-loading">Device name</label>
+              <input class="input" id="device-name-loading" type="text" autocomplete="off" placeholder="Loading settings…" aria-describedby="device-name-help-loading" disabled>
+              <p class="field__help" id="device-name-help-loading">Device name controls unlock when settings finish loading.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn--solid" type="button" disabled>Save name</button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="settings-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Local to this phone.</strong> Settings and remembered devices stay on this phone. Remembering a device never skips approval on this phone.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state settings-main" id="empty">
+      <div class="frame settings-grid">
+        <header class="settings-intro">
+          <span class="eyebrow">THIS PHONE / PREFERENCES</span>
+          <div class="settings-intro__row">
+            <h1 class="title">No saved devices.</h1>
+            <span class="stamp">None saved</span>
+          </div>
+          <p class="lead">There are no remembered devices on this phone. Nothing has been saved for faster future connections.</p>
+        </header>
+
+        <div class="settings-col">
+          <section class="settings-panel" aria-labelledby="empty-panel-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">REMEMBERED DEVICES</span>
+                <h2 class="panel-title" id="empty-panel-title">Remembered devices</h2>
+              </div>
+              <span class="stamp">No saved devices</span>
+            </div>
+            <p class="panel-copy">When you choose to remember a device during an approved session, it appears here. Each session still needs approval on this phone.</p>
+            <div class="empty-block remember-empty" role="status">
+              <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+              <div class="empty-block__body">
+                <p class="empty-block__title">No remembered devices</p>
+                <p class="copy">Device names and timestamps are supplied by the app. Nothing is remembered or pre-filled until you save a device.</p>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <a class="btn btn--solid" href="settings.html">Back to Settings</a>
+            </div>
+          </section>
+        </div>
+
+        <aside class="settings-side">
+          <section class="settings-panel" aria-labelledby="empty-facts-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">AT A GLANCE</span>
+                <h2 class="panel-title" id="empty-facts-title">This phone</h2>
+              </div>
+              <span class="stamp">Local only</span>
+            </div>
+            <dl class="fact-list">
+              <div class="detail-row"><dt>Saved devices</dt><dd><span class="detail-value">None</span></dd></div>
+              <div class="detail-row"><dt>Device name</dt><dd>Not set</dd></div>
+              <div class="detail-row"><dt>Wi-Fi</dt><dd><span class="detail-value"><span class="glyph glyph--on"></span> Connected</span></dd></div>
+              <div class="detail-row"><dt>Local network</dt><dd>Required for discovery</dd></div>
+            </dl>
+          </section>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Local to this phone.</strong> Settings and remembered devices stay on this phone. Remembering a device never skips approval on this phone.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state settings-main" id="error">
+      <div class="frame settings-grid">
+        <header class="settings-intro">
+          <span class="eyebrow">THIS PHONE / PREFERENCES</span>
+          <div class="settings-intro__row">
+            <h1 class="title">Settings unavailable.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Load error</span>
+          </div>
+          <p class="lead">Couldn’t load settings stored on this phone. Nothing was changed and no device was forgotten.</p>
+        </header>
+
+        <div class="settings-col">
+          <section class="settings-panel" aria-labelledby="error-panel-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">SETTINGS</span>
+                <h2 class="panel-title" id="error-panel-title">Couldn’t load this phone</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Unavailable</span>
+            </div>
+            <div class="notice" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-device"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Settings did not load</p>
+                <p class="notice__text">Device name, network status, permissions, and remembered devices are unavailable right now. Nothing was modified. Try again to reload settings from this phone.</p>
+              </div>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn--solid" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Try again</button>
+            </div>
+          </section>
+        </div>
+
+        <aside class="settings-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Local to this phone.</strong> Settings and remembered devices stay on this phone. Remembering a device never skips approval on this phone.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state settings-main" id="offline">
+      <div class="frame settings-grid">
+        <header class="settings-intro">
+          <span class="eyebrow">THIS PHONE / PREFERENCES</span>
+          <div class="settings-intro__row">
+            <h1 class="title">No Wi-Fi.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Offline</span>
+          </div>
+          <p class="lead">Wi-Fi disconnected. Settings stored on this phone remain on this phone, but network details can’t refresh and pairing is unavailable.</p>
+        </header>
+
+        <div class="settings-col">
+          <section class="settings-panel" aria-labelledby="offline-panel-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">NETWORK</span>
+                <h2 class="panel-title" id="offline-panel-title">Network status</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> No Wi-Fi</span>
+            </div>
+            <div class="notice" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Wi-Fi disconnected</p>
+                <p class="notice__text">Reconnect to the same Wi-Fi as the other phone. Pairing, nearby discovery, and network details stay unavailable until Wi-Fi is back.</p>
+              </div>
+            </div>
+            <dl class="detail-list">
+              <div class="detail-row"><dt>Wi-Fi</dt><dd><span class="detail-value"><span class="glyph glyph--off"></span> Not connected</span></dd></div>
+              <div class="detail-row"><dt>Network name</dt><dd>Unavailable while offline</dd></div>
+              <div class="detail-row"><dt>Pairing</dt><dd>Paused until Wi-Fi reconnects</dd></div>
+              <div class="detail-row"><dt>Local settings</dt><dd>Still stored on this phone</dd></div>
+            </dl>
+            <div class="panel-actions">
+              <button class="btn btn--solid" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Retry connection</button>
+              <a class="btn" href="settings.html">Back to Settings</a>
+            </div>
+          </section>
+        </div>
+
+        <aside class="settings-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Local to this phone.</strong> Settings and remembered devices stay on this phone. Remembering a device never skips approval on this phone.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state settings-main" id="permission">
+      <div class="frame settings-grid">
+        <header class="settings-intro">
+          <span class="eyebrow">THIS PHONE / PREFERENCES</span>
+          <div class="settings-intro__row">
+            <h1 class="title">Local network needed.</h1>
+            <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Permission missing</span>
+          </div>
+          <p class="lead">Local Network permission is off, so this phone can’t find or connect to nearby phones. Settings remain readable, but pairing can’t start.</p>
+        </header>
+
+        <div class="settings-col">
+          <section class="settings-panel" aria-labelledby="permission-panel-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PERMISSIONS</span>
+                <h2 class="panel-title" id="permission-panel-title">Local Network access</h2>
+              </div>
+              <span class="stamp stamp--dashed"><span class="glyph glyph--off"></span> Blocked</span>
+            </div>
+            <div class="notice" role="alert">
+              <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+              <div class="notice__body">
+                <p class="notice__title">Local Network permission is off</p>
+                <p class="notice__text">Allow Local Network access in system settings so this phone can find nearby phones and accept connections. No device can be found or paired while permission is off.</p>
+              </div>
+            </div>
+            <dl class="detail-list">
+              <div class="detail-row"><dt>Wi-Fi</dt><dd><span class="detail-value"><span class="glyph glyph--on"></span> Connected</span></dd></div>
+              <div class="detail-row"><dt>Local Network</dt><dd>Not allowed</dd></div>
+              <div class="detail-row"><dt>Nearby discovery</dt><dd>Unavailable until allowed</dd></div>
+              <div class="detail-row"><dt>Sessions</dt><dd>Pairing and active sessions are blocked</dd></div>
+            </dl>
+            <div class="panel-actions">
+              <button class="btn btn--solid" type="button"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg> Open system settings</button>
+              <a class="btn" href="settings.html">Back to Settings</a>
+            </div>
+          </section>
+        </div>
+
+        <aside class="settings-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Local to this phone.</strong> Settings and remembered devices stay on this phone. Remembering a device never skips approval on this phone.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <main class="state state--default settings-main" id="default">
+      <div class="frame settings-grid">
+        <header class="settings-intro">
+          <span class="eyebrow">THIS PHONE / PREFERENCES</span>
+          <div class="settings-intro__row">
+            <h1 class="title">Settings.</h1>
+            <span class="stamp"><span class="glyph glyph--on"></span> On this phone</span>
+          </div>
+          <p class="lead">Name this phone, review network and system permissions, and manage devices remembered on this phone.</p>
+        </header>
+
+        <div class="settings-col">
+          <section class="settings-panel" aria-labelledby="name-panel-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">DEVICE NAME</span>
+                <h2 class="panel-title" id="name-panel-title">How this phone is named</h2>
+              </div>
+              <span class="stamp">Shown on request</span>
+            </div>
+            <p class="panel-copy">The name another phone sees when this phone asks to connect. Leave it blank and the other phone shows “Device name unavailable.”</p>
+            <div class="field">
+              <label class="field__label" for="device-name-default">Device name</label>
+              <input class="input" id="device-name-default" type="text" autocomplete="off" maxlength="48" placeholder="Optional name for this phone" aria-describedby="device-name-help-default">
+              <p class="field__help" id="device-name-help-default">Names are supplied by this phone. No name is saved until you press Save name.</p>
+            </div>
+            <div class="panel-actions">
+              <button class="btn btn--solid" type="button">Save name</button>
+            </div>
+          </section>
+
+          <section class="settings-panel" aria-labelledby="network-panel-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">NETWORK</span>
+                <h2 class="panel-title" id="network-panel-title">Network status</h2>
+              </div>
+              <span class="stamp"><span class="glyph glyph--on"></span> Wi-Fi active</span>
+            </div>
+            <p class="panel-copy">This phone needs Wi-Fi on the same network as the other phone. Network details are supplied by the system.</p>
+            <dl class="detail-list">
+              <div class="detail-row"><dt>Wi-Fi</dt><dd><span class="detail-value"><span class="glyph glyph--on"></span> Connected</span></dd></div>
+              <div class="detail-row"><dt>Network name</dt><dd><span class="detail-value detail-value--soft">Shown when supplied by the system</span></dd></div>
+              <div class="detail-row"><dt>Local network</dt><dd>Permission required for discovery and pairing</dd></div>
+              <div class="detail-row"><dt>Same network</dt><dd>Required on both phones</dd></div>
+            </dl>
+            <div class="panel-actions">
+              <button class="btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg> Network settings</button>
+            </div>
+          </section>
+
+          <section class="settings-panel" aria-labelledby="remembered-panel-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">REMEMBERED DEVICES</span>
+                <h2 class="panel-title" id="remembered-panel-title">Remembered devices</h2>
+              </div>
+              <span class="stamp">None saved</span>
+            </div>
+            <p class="panel-copy">Phones you choose to remember appear here. Remembering a phone never grants access without approval on this phone.</p>
+            <div class="empty-block remember-empty" role="status">
+              <div class="dither-box" aria-hidden="true"><span class="dither"></span></div>
+              <div class="empty-block__body">
+                <p class="empty-block__title">No remembered devices</p>
+                <p class="copy">A device appears here only after you choose to remember it in an approved session. Device names and timestamps are supplied by the app.</p>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <aside class="settings-side">
+          <section class="settings-panel" aria-labelledby="permissions-summary-title">
+            <div class="panel-head">
+              <div>
+                <span class="eyebrow">PERMISSIONS SUMMARY</span>
+                <h2 class="panel-title" id="permissions-summary-title">What this phone asks for</h2>
+              </div>
+              <span class="stamp">System-managed</span>
+            </div>
+            <dl class="permission-list">
+              <div class="permission-row"><dt>Local Network</dt><dd>Required to find nearby phones and accept connections on this Wi-Fi.</dd></div>
+              <div class="permission-row"><dt>Screen capture</dt><dd>Used only while this phone shares its screen with an approved session.</dd></div>
+              <div class="permission-row"><dt>Control input</dt><dd>Tap, typing, and navigation keys are sent only after this phone approves Control.</dd></div>
+              <div class="permission-row"><dt>Files</dt><dd>Read and download approved folders only. Upload, delete, and rename are never allowed.</dd></div>
+            </dl>
+            <p class="side-note">Permission prompts and toggles are controlled by system settings on this phone. A session starts only after the system allows what it needs.</p>
+          </section>
+
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>Local to this phone.</strong> Settings and remembered devices stay on this phone. Remembering a device never skips approval on this phone.</p>
+          </div>
+        </aside>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="forget-layer" id="forget" role="dialog" aria-modal="true" aria-labelledby="forget-title" aria-describedby="forget-desc">
+  <a class="forget-scrim" href="settings.html" tabindex="-1" aria-hidden="true"></a>
+  <div class="forget-dialog">
+    <div class="panel-head">
+      <span class="eyebrow">REMEMBERED DEVICES / CONFIRM</span>
+      <span class="stamp stamp--dashed"><span class="glyph glyph--diamond"></span> Confirm first</span>
+    </div>
+    <h2 class="forget-title" id="forget-title">Forget this device?</h2>
+    <p class="forget-copy" id="forget-desc">This removes the saved device record from this phone. The next connection needs a new pairing code and approval on the other phone.</p>
+    <div class="forget-record">
+      <span class="forget-record__icon" aria-hidden="true"><svg class="icon" aria-hidden="true"><use href="#i-device"/></svg></span>
+      <div>
+        <p class="forget-record__title">Saved device record</p>
+        <p class="forget-record__meta">Removed only after you confirm. Active sessions are not ended by forgetting a saved device.</p>
+      </div>
+    </div>
+    <div class="trust">
+      <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+      <p><strong>Access still needs approval.</strong> Forgetting a device never grants access. Any new session still requires a new pairing code and approval on this phone.</p>
+    </div>
+    <div class="forget-actions">
+      <button class="btn btn--solid btn--lg btn--strong btn--block" type="button"><svg class="icon" aria-hidden="true"><use href="#i-key"/></svg> Forget device</button>
+      <a class="btn btn--lg btn--block" href="settings.html">Cancel</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,1050 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<title>AIVA Connect — Host</title>
+<link rel="stylesheet" href="tokens.css">
+<style>
+.host-main {
+  padding-bottom: calc(116px + env(safe-area-inset-bottom));
+}
+
+.share-rail {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--surface);
+  border-top: var(--rule-hair) solid var(--rule);
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.share-rail.inverse {
+  border-top-color: var(--text);
+  border-bottom-color: var(--text);
+}
+
+.share-rail__inner {
+  min-height: 48px;
+  padding-top: var(--sp-2);
+  padding-bottom: var(--sp-2);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-2) var(--sp-4);
+  flex-wrap: wrap;
+}
+
+.share-rail__lead {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.share-rail__lead strong {
+  font-size: var(--text-14);
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.share-rail__mode {
+  font-family: var(--font-mono);
+  font-size: var(--text-12);
+  font-weight: 600;
+  line-height: 1.2;
+  color: var(--muted);
+}
+
+.share-rail__stamps {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+  flex-wrap: wrap;
+}
+
+.host-grid {
+  padding-top: clamp(20px, 4vw, 36px);
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  column-gap: clamp(12px, 2vw, 24px);
+  row-gap: var(--stack-gap);
+}
+
+.host-intro {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-3);
+}
+
+.host-intro .title {
+  max-width: 13ch;
+}
+
+.host-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-4);
+  padding: clamp(16px, 3vw, 24px);
+  border: var(--rule-hair) solid var(--rule);
+  border-top: var(--rule-strong) solid var(--text);
+  border-radius: var(--radius-0);
+  background: var(--surface);
+}
+
+.host-code {
+  grid-column: 1 / -1;
+}
+
+.host-perms {
+  grid-column: 1 / -1;
+}
+
+.host-side {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-3);
+}
+
+.block-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.block-head__title {
+  margin-top: 4px;
+  font-size: clamp(1.125rem, 1rem + 0.5vw, 1.25rem);
+  line-height: 1.1;
+  font-weight: 800;
+  letter-spacing: -0.015em;
+}
+
+.block-head__meta {
+  flex: none;
+}
+
+.code-grid {
+  margin-top: var(--sp-1);
+}
+
+.code-grid .code-cell {
+  background: var(--bg);
+}
+
+.code-meta {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-3) var(--sp-5);
+  flex-wrap: wrap;
+  padding-top: var(--sp-4);
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.timer-label {
+  display: block;
+  margin-bottom: 6px;
+}
+
+.timer {
+  display: block;
+  font-size: clamp(1.25rem, 1.05rem + 1vw, 1.75rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: var(--text);
+}
+
+.timer--off {
+  color: var(--muted);
+}
+
+.code-note {
+  max-width: 34ch;
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--secondary);
+}
+
+.code-note strong {
+  color: var(--text);
+  font-weight: 800;
+}
+
+.perm-list {
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.perm {
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.perm:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.perm .check__box {
+  background: var(--bg);
+}
+
+.perm .check__input:checked + .check__box {
+  background: var(--text);
+}
+
+.perm .check__input:checked[disabled] + .check__box {
+  background: var(--muted);
+}
+
+.perm-foot {
+  font-size: var(--text-14);
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+.host-side .trust {
+  height: 100%;
+}
+
+.side-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.side-fact {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: var(--sp-3) var(--sp-3) var(--sp-3) 0;
+  border-bottom: var(--rule-hair) solid var(--rule);
+}
+
+.side-fact:nth-child(even) {
+  padding-left: var(--sp-3);
+  border-left: var(--rule-hair) solid var(--rule);
+}
+
+.side-fact__value {
+  font-size: var(--text-14);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.action-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2);
+}
+
+.action-row .btn {
+  flex: 1 1 auto;
+}
+
+.stop-dock {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 50;
+  padding-top: var(--sp-3);
+  padding-bottom: calc(var(--sp-3) + env(safe-area-inset-bottom));
+  background: var(--bg);
+  border-top: var(--rule-hair) solid var(--rule);
+}
+
+.stop-dock__inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+}
+
+.stop-dock__status {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.stop-dock__sub {
+  font-size: var(--text-12);
+  line-height: 1.25;
+  color: var(--muted);
+}
+
+.stop-btn {
+  flex: none;
+  min-width: 184px;
+  border-width: var(--rule-strong);
+}
+
+@media (max-width: 379px) {
+  .stop-dock__sub {
+    display: none;
+  }
+
+  .stop-btn {
+    min-width: 164px;
+  }
+}
+
+@media (min-width: 600px) {
+  .host-grid {
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+  }
+
+  .host-code,
+  .host-perms {
+    grid-column: 1 / -1;
+  }
+
+  .host-side {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 820px) {
+  .host-grid {
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: clamp(20px, 3vw, 32px);
+  }
+
+  .host-code {
+    grid-column: 1 / span 7;
+  }
+
+  .host-perms {
+    grid-column: 8 / span 5;
+  }
+
+  .host-side {
+    grid-column: 1 / -1;
+    grid-row: 3;
+  }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M4 12l5 5L20 6"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6l8-3Z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6S2 12 2 12Z"/><circle cx="12" cy="12" r="2.5"/></symbol>
+  <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.5L10 20 5 3Z"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v5h-5"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M6 4l14 8-14 8V4Z"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M3 9c5-4.5 13-4.5 18 0M6.5 12.5c3.2-2.8 7.8-2.8 11 0M10 16c1.2-1 2.8-1 4 0"/><rect x="11" y="19" width="2" height="2" fill="currentColor" stroke="none"/></symbol>
+</svg>
+
+<div class="app">
+  <header class="masthead">
+    <div class="frame masthead__inner">
+      <a class="brand" href="start.html" aria-label="AIVA Connect start">
+        <svg class="brand__mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="1" y="1" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="5" width="6" height="6" fill="currentColor"/><rect x="13" y="5" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="5" y="13" width="6" height="6" fill="none" stroke="currentColor" stroke-width="2"/><rect x="13" y="13" width="6" height="6" fill="currentColor"/></svg>
+        <span class="brand__word">AIVA</span>
+        <span class="brand__sub">CONNECT</span>
+      </a>
+      <span class="masthead__meta mono">02 / HOST</span>
+    </div>
+  </header>
+
+  <div class="states">
+    <main class="state host-main" id="loading" aria-busy="true">
+      <div class="share-rail" role="status" aria-live="polite">
+        <div class="frame share-rail__inner">
+          <div class="share-rail__lead"><span class="glyph glyph--wait"></span><strong>Starting sharing</strong><span class="share-rail__mode">Preparing this phone</span></div>
+          <span class="stamp stamp--dashed">Not active yet</span>
+        </div>
+      </div>
+
+      <div class="frame host-grid">
+        <header class="host-intro">
+          <span class="eyebrow">HOST / THIS PHONE</span>
+          <h1 class="title">Starting sharing.</h1>
+          <p class="lead">Preparing the pairing code and local network connection. Stop becomes available when sharing starts.</p>
+        </header>
+
+        <section class="host-block host-code" aria-label="Pairing code">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PAIRING CODE</span>
+              <h2 class="block-head__title">8 digits</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Preparing</span>
+          </div>
+          <div class="code-grid" role="group" aria-label="8-digit pairing code not available yet">
+            <span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span>
+          </div>
+          <div class="code-meta">
+            <div><span class="eyebrow timer-label">Expires in</span><span class="timer timer--off mono">--:--</span></div>
+            <p class="code-note">Countdown starts when access is approved.</p>
+          </div>
+        </section>
+
+        <section class="host-block host-perms" aria-label="Permissions offered">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PERMISSIONS</span>
+              <h2 class="block-head__title">What this phone offers</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Locked</span>
+          </div>
+          <fieldset class="perm-list" disabled>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">View</span><span class="check__desc">See this phone’s screen in real time.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Control</span><span class="check__desc">Tap, type, and press Back, Home, or Recents on this phone.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Files</span><span class="check__desc">Browse and download approved folders. Read-only.</span></span>
+            </label>
+          </fieldset>
+          <p class="perm-foot">Permissions unlock when sharing is ready. Every request still needs your approval.</p>
+        </section>
+
+        <aside class="host-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>You stay in control.</strong> Control is never granted without your approval on this phone. Access expires automatically.</p>
+          </div>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+            <p><strong>Always visible.</strong> This phone shows when it is being viewed or controlled. Stop sharing ends it from either phone.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stop-dock">
+        <div class="frame stop-dock__inner">
+          <div class="stop-dock__status"><span class="inline-status"><span class="glyph glyph--wait"></span> Starting sharing</span><span class="stop-dock__sub">Stop will be enabled when ready</span></div>
+          <button class="btn btn--solid btn--lg btn--strong stop-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> Stop sharing</button>
+        </div>
+      </div>
+    </main>
+
+    <main class="state host-main" id="empty">
+      <div class="share-rail">
+        <div class="frame share-rail__inner">
+          <div class="share-rail__lead"><span class="glyph"></span><strong>Not sharing</strong><span class="share-rail__mode">Nothing active</span></div>
+          <span class="stamp">Idle</span>
+        </div>
+      </div>
+
+      <div class="frame host-grid">
+        <header class="host-intro">
+          <span class="eyebrow">HOST / THIS PHONE</span>
+          <h1 class="title">Not sharing.</h1>
+          <p class="lead">Choose what this phone offers, then start sharing. Nothing is visible or controllable yet.</p>
+        </header>
+
+        <section class="host-block host-code" aria-label="Pairing code">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PAIRING CODE</span>
+              <h2 class="block-head__title">8 digits</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Not generated</span>
+          </div>
+          <div class="code-grid" role="group" aria-label="8-digit pairing code not generated">
+            <span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span>
+          </div>
+          <div class="code-meta">
+            <div><span class="eyebrow timer-label">Expires in</span><span class="timer timer--off mono">--:--</span></div>
+            <p class="code-note">Start sharing to generate an 8-digit code.</p>
+          </div>
+          <div class="action-row">
+            <button class="btn btn--solid btn--lg" type="button"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg> Start sharing</button>
+          </div>
+        </section>
+
+        <section class="host-block host-perms" aria-label="Permissions offered">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PERMISSIONS</span>
+              <h2 class="block-head__title">What this phone offers</h2>
+            </div>
+            <span class="stamp block-head__meta">Editable</span>
+          </div>
+          <fieldset class="perm-list">
+            <legend class="sr-only">Permissions offered for this share</legend>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">View</span><span class="check__desc">See this phone’s screen in real time.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox">
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Control</span><span class="check__desc">Tap, type, and press Back, Home, or Recents on this phone.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox">
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Files</span><span class="check__desc">Browse and download approved folders. Read-only.</span></span>
+            </label>
+          </fieldset>
+          <p class="perm-foot">Offered permissions allow a request. You still approve every request on this phone.</p>
+        </section>
+
+        <aside class="host-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>You stay in control.</strong> Control is never granted without your approval on this phone. Access expires automatically.</p>
+          </div>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+            <p><strong>Always visible.</strong> This phone shows when it is being viewed or controlled. Stop sharing ends it from either phone.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stop-dock">
+        <div class="frame stop-dock__inner">
+          <div class="stop-dock__status"><span class="inline-status"><span class="glyph"></span> Not sharing</span><span class="stop-dock__sub">Nothing is being shared</span></div>
+          <button class="btn btn--solid btn--lg btn--strong stop-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> Stop sharing</button>
+        </div>
+      </div>
+    </main>
+
+    <main class="state host-main" id="error">
+      <div class="share-rail">
+        <div class="frame share-rail__inner">
+          <div class="share-rail__lead"><span class="glyph glyph--off"></span><strong>Not sharing</strong><span class="share-rail__mode">Start failed</span></div>
+          <span class="stamp stamp--dashed">No session</span>
+        </div>
+      </div>
+
+      <div class="frame host-grid">
+        <header class="host-intro">
+          <span class="eyebrow">HOST / THIS PHONE</span>
+          <h1 class="title">Sharing didn’t start.</h1>
+          <div class="notice" role="alert">
+            <svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg>
+            <div class="notice__body">
+              <p class="notice__title">No pairing code was created</p>
+              <p class="notice__text">Sharing is off and nothing is exposed. Try starting sharing again.</p>
+            </div>
+          </div>
+          <div class="action-row">
+            <button class="btn btn--solid" type="button"><svg class="icon" aria-hidden="true"><use href="#i-refresh"/></svg> Try again</button>
+          </div>
+        </header>
+
+        <section class="host-block host-code" aria-label="Pairing code">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PAIRING CODE</span>
+              <h2 class="block-head__title">8 digits</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Not generated</span>
+          </div>
+          <div class="code-grid" role="group" aria-label="8-digit pairing code not generated">
+            <span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span>
+          </div>
+          <div class="code-meta">
+            <div><span class="eyebrow timer-label">Expires in</span><span class="timer timer--off mono">--:--</span></div>
+            <p class="code-note">No countdown is running.</p>
+          </div>
+        </section>
+
+        <section class="host-block host-perms" aria-label="Permissions offered">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PERMISSIONS</span>
+              <h2 class="block-head__title">What this phone offers</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Inactive</span>
+          </div>
+          <fieldset class="perm-list" disabled>
+            <legend class="sr-only">Permissions offered for this share</legend>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">View</span><span class="check__desc">See this phone’s screen in real time.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Control</span><span class="check__desc">Tap, type, and press Back, Home, or Recents on this phone.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Files</span><span class="check__desc">Browse and download approved folders. Read-only.</span></span>
+            </label>
+          </fieldset>
+          <p class="perm-foot">No permissions are active because sharing is off.</p>
+        </section>
+
+        <aside class="host-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>You stay in control.</strong> Control is never granted without your approval on this phone. Access expires automatically.</p>
+          </div>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+            <p><strong>Always visible.</strong> This phone shows when it is being viewed or controlled. Stop sharing ends it from either phone.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stop-dock">
+        <div class="frame stop-dock__inner">
+          <div class="stop-dock__status"><span class="inline-status"><span class="glyph glyph--off"></span> Not sharing</span><span class="stop-dock__sub">No session is running</span></div>
+          <button class="btn btn--solid btn--lg btn--strong stop-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> Stop sharing</button>
+        </div>
+      </div>
+    </main>
+
+    <main class="state host-main" id="offline">
+      <div class="share-rail">
+        <div class="frame share-rail__inner">
+          <div class="share-rail__lead"><span class="glyph glyph--off"></span><strong>Not sharing</strong><span class="share-rail__mode">Wi-Fi disconnected</span></div>
+          <span class="stamp stamp--dashed">No Wi-Fi</span>
+        </div>
+      </div>
+
+      <div class="frame host-grid">
+        <header class="host-intro">
+          <span class="eyebrow">HOST / THIS PHONE</span>
+          <h1 class="title">Sharing stopped.</h1>
+          <div class="notice" role="alert">
+            <svg class="icon" aria-hidden="true"><use href="#i-wifi"/></svg>
+            <div class="notice__body">
+              <p class="notice__title">Wi-Fi disconnected</p>
+              <p class="notice__text">The sharing session ended and the pairing code is no longer valid. Reconnect to Wi-Fi, then start sharing again.</p>
+            </div>
+          </div>
+          <div class="action-row">
+            <a class="btn" href="settings.html">Network settings</a>
+          </div>
+        </header>
+
+        <section class="host-block host-code" aria-label="Pairing code">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PAIRING CODE</span>
+              <h2 class="block-head__title">8 digits</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Expired</span>
+          </div>
+          <div class="code-grid" role="group" aria-label="Pairing code expired">
+            <span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span>
+          </div>
+          <div class="code-meta">
+            <div><span class="eyebrow timer-label">Expires in</span><span class="timer timer--off mono">--:--</span></div>
+            <p class="code-note">No countdown is running.</p>
+          </div>
+        </section>
+
+        <section class="host-block host-perms" aria-label="Permissions offered">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PERMISSIONS</span>
+              <h2 class="block-head__title">What this phone offers</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Inactive</span>
+          </div>
+          <fieldset class="perm-list" disabled>
+            <legend class="sr-only">Permissions offered for this share</legend>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">View</span><span class="check__desc">See this phone’s screen in real time.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Control</span><span class="check__desc">Tap, type, and press Back, Home, or Recents on this phone.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Files</span><span class="check__desc">Browse and download approved folders. Read-only.</span></span>
+            </label>
+          </fieldset>
+          <p class="perm-foot">No permissions are active because sharing is off.</p>
+        </section>
+
+        <aside class="host-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>You stay in control.</strong> Control is never granted without your approval on this phone. Access expires automatically.</p>
+          </div>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+            <p><strong>Always visible.</strong> This phone shows when it is being viewed or controlled. Stop sharing ends it from either phone.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stop-dock">
+        <div class="frame stop-dock__inner">
+          <div class="stop-dock__status"><span class="inline-status"><span class="glyph glyph--off"></span> Not sharing</span><span class="stop-dock__sub">Wi-Fi is required</span></div>
+          <button class="btn btn--solid btn--lg btn--strong stop-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> Stop sharing</button>
+        </div>
+      </div>
+    </main>
+
+    <main class="state host-main" id="permission">
+      <div class="share-rail">
+        <div class="frame share-rail__inner">
+          <div class="share-rail__lead"><span class="glyph glyph--off"></span><strong>Not sharing</strong><span class="share-rail__mode">Permission needed</span></div>
+          <span class="stamp stamp--dashed">Blocked</span>
+        </div>
+      </div>
+
+      <div class="frame host-grid">
+        <header class="host-intro">
+          <span class="eyebrow">HOST / THIS PHONE</span>
+          <h1 class="title">Permission needed.</h1>
+          <div class="notice" role="alert">
+            <svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>
+            <div class="notice__body">
+              <p class="notice__title">Screen capture permission is off</p>
+              <p class="notice__text">Allow Screen capture and Local Network access in system settings so this phone can share. Sharing stays off until both are allowed.</p>
+            </div>
+          </div>
+        </header>
+
+        <section class="host-block host-code" aria-label="Pairing code">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PAIRING CODE</span>
+              <h2 class="block-head__title">8 digits</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Not generated</span>
+          </div>
+          <div class="code-grid" role="group" aria-label="8-digit pairing code not generated">
+            <span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span>
+          </div>
+          <div class="code-meta">
+            <div><span class="eyebrow timer-label">Expires in</span><span class="timer timer--off mono">--:--</span></div>
+            <p class="code-note">No countdown is running.</p>
+          </div>
+        </section>
+
+        <section class="host-block host-perms" aria-label="Permissions offered">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PERMISSIONS</span>
+              <h2 class="block-head__title">What this phone offers</h2>
+            </div>
+            <span class="stamp stamp--dashed block-head__meta">Inactive</span>
+          </div>
+          <fieldset class="perm-list" disabled>
+            <legend class="sr-only">Permissions offered for this share</legend>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">View</span><span class="check__desc">See this phone’s screen in real time.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Control</span><span class="check__desc">Tap, type, and press Back, Home, or Recents on this phone.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Files</span><span class="check__desc">Browse and download approved folders. Read-only.</span></span>
+            </label>
+          </fieldset>
+          <p class="perm-foot">No permissions are active because sharing is off.</p>
+        </section>
+
+        <aside class="host-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>You stay in control.</strong> Control is never granted without your approval on this phone. Access expires automatically.</p>
+          </div>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+            <p><strong>Always visible.</strong> This phone shows when it is being viewed or controlled. Stop sharing ends it from either phone.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stop-dock">
+        <div class="frame stop-dock__inner">
+          <div class="stop-dock__status"><span class="inline-status"><span class="glyph glyph--off"></span> Not sharing</span><span class="stop-dock__sub">Permission required</span></div>
+          <button class="btn btn--solid btn--lg btn--strong stop-btn" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> Stop sharing</button>
+        </div>
+      </div>
+    </main>
+
+    <main class="state host-main" id="viewing">
+      <div class="share-rail inverse" role="status" aria-live="polite">
+        <div class="frame share-rail__inner">
+          <div class="share-rail__lead"><span class="glyph glyph--on"></span><strong>Being viewed</strong><span class="share-rail__mode">Screen active</span></div>
+          <div class="share-rail__stamps"><span class="stamp stamp--solid">View active</span><span class="stamp">Control off</span></div>
+        </div>
+      </div>
+
+      <div class="frame host-grid">
+        <header class="host-intro">
+          <span class="eyebrow">HOST / THIS PHONE</span>
+          <h1 class="title">Being viewed.</h1>
+          <div class="notice notice--inverse" role="status" aria-live="polite">
+            <svg class="icon" aria-hidden="true"><use href="#i-eye"/></svg>
+            <div class="notice__body">
+              <p class="notice__title">Someone is viewing this screen now</p>
+              <p class="notice__text">View access is active. Control and Files are not granted. Stop sharing ends access immediately from either phone.</p>
+            </div>
+          </div>
+        </header>
+
+        <section class="host-block host-code" aria-label="Pairing code">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PAIRING CODE</span>
+              <h2 class="block-head__title">Paired</h2>
+            </div>
+            <span class="stamp block-head__meta">In use</span>
+          </div>
+          <div class="code-grid" role="group" aria-label="Pairing code in use and no longer shown">
+            <span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span>
+          </div>
+          <div class="code-meta">
+            <div><span class="eyebrow timer-label">Time remaining</span><span class="timer mono">--:--</span></div>
+            <p class="code-note"><strong>Access ends automatically.</strong> The countdown comes from the active grant on this phone.</p>
+          </div>
+        </section>
+
+        <section class="host-block host-perms" aria-label="Active permissions">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PERMISSIONS</span>
+              <h2 class="block-head__title">Active grants</h2>
+            </div>
+            <span class="stamp block-head__meta">Locked</span>
+          </div>
+          <fieldset class="perm-list" disabled>
+            <legend class="sr-only">Active permissions for this session</legend>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">View</span><span class="check__desc">Active now: this screen is being viewed.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Control</span><span class="check__desc">Not granted. Control is never granted without your approval.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Files</span><span class="check__desc">Not granted. Files are read and download only.</span></span>
+            </label>
+          </fieldset>
+          <p class="perm-foot">Active grants stay locked until the session ends or you stop sharing.</p>
+        </section>
+
+        <aside class="host-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>You stay in control.</strong> Control is never granted without your approval on this phone. Access expires automatically.</p>
+          </div>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+            <p><strong>Always visible.</strong> This phone shows when it is being viewed or controlled. Stop sharing ends it from either phone.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stop-dock">
+        <div class="frame stop-dock__inner">
+          <div class="stop-dock__status"><span class="inline-status"><span class="glyph glyph--on"></span> Being viewed</span><span class="stop-dock__sub">Ends access immediately</span></div>
+          <button class="btn btn--solid btn--lg btn--strong stop-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> Stop sharing</button>
+        </div>
+      </div>
+    </main>
+
+    <main class="state host-main" id="controlled">
+      <div class="share-rail inverse" role="status" aria-live="assertive">
+        <div class="frame share-rail__inner">
+          <div class="share-rail__lead"><span class="glyph glyph--on"></span><strong>Being controlled</strong><span class="share-rail__mode">Input active</span></div>
+          <div class="share-rail__stamps"><span class="stamp stamp--solid">Control active</span><span class="stamp">View active</span></div>
+        </div>
+      </div>
+
+      <div class="frame host-grid">
+        <header class="host-intro">
+          <span class="eyebrow">HOST / THIS PHONE</span>
+          <h1 class="title">Being controlled.</h1>
+          <div class="notice notice--inverse" role="alert">
+            <svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg>
+            <div class="notice__body">
+              <p class="notice__title">This phone is being viewed and controlled now</p>
+              <p class="notice__text">View and Control are active. Files are not granted. Stop sharing ends the session immediately from either phone.</p>
+            </div>
+          </div>
+        </header>
+
+        <section class="host-block host-code" aria-label="Pairing code">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PAIRING CODE</span>
+              <h2 class="block-head__title">Paired</h2>
+            </div>
+            <span class="stamp block-head__meta">In use</span>
+          </div>
+          <div class="code-grid" role="group" aria-label="Pairing code in use and no longer shown">
+            <span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span>
+          </div>
+          <div class="code-meta">
+            <div><span class="eyebrow timer-label">Time remaining</span><span class="timer mono">--:--</span></div>
+            <p class="code-note"><strong>Access ends automatically.</strong> The countdown comes from the active grant on this phone.</p>
+          </div>
+        </section>
+
+        <section class="host-block host-perms" aria-label="Active permissions">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PERMISSIONS</span>
+              <h2 class="block-head__title">Active grants</h2>
+            </div>
+            <span class="stamp block-head__meta">Locked</span>
+          </div>
+          <fieldset class="perm-list" disabled>
+            <legend class="sr-only">Active permissions for this session</legend>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">View</span><span class="check__desc">Active now: this screen is being viewed.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Control</span><span class="check__desc">Active now: tap, typing, and navigation keys are allowed.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" disabled>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Files</span><span class="check__desc">Not granted. Files are read and download only.</span></span>
+            </label>
+          </fieldset>
+          <p class="perm-foot">Active grants stay locked until the session ends or you stop sharing.</p>
+        </section>
+
+        <aside class="host-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>You stay in control.</strong> Control is never granted without your approval on this phone. Access expires automatically.</p>
+          </div>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+            <p><strong>Always visible.</strong> This phone shows when it is being viewed or controlled. Stop sharing ends it from either phone.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stop-dock">
+        <div class="frame stop-dock__inner">
+          <div class="stop-dock__status"><span class="inline-status"><span class="glyph glyph--on"></span> Being controlled</span><span class="stop-dock__sub">Ends access immediately</span></div>
+          <button class="btn btn--solid btn--lg btn--strong stop-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> Stop sharing</button>
+        </div>
+      </div>
+    </main>
+
+    <main class="state state--default host-main" id="default">
+      <div class="share-rail" role="status" aria-live="polite">
+        <div class="frame share-rail__inner">
+          <div class="share-rail__lead"><span class="glyph glyph--on"></span><strong>Sharing</strong><span class="share-rail__mode">Waiting for approval</span></div>
+          <span class="stamp stamp--dashed">Not active yet</span>
+        </div>
+      </div>
+
+      <div class="frame host-grid">
+        <header class="host-intro">
+          <span class="eyebrow">HOST / THIS PHONE</span>
+          <h1 class="title">Sharing is ready.</h1>
+          <p class="lead">Waiting for a request. Nothing is being viewed or controlled until you approve it on this phone.</p>
+        </header>
+
+        <section class="host-block host-code" aria-label="Pairing code">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PAIRING CODE</span>
+              <h2 class="block-head__title">8 digits</h2>
+            </div>
+            <span class="stamp block-head__meta">This phone</span>
+          </div>
+          <div class="code-grid" role="group" aria-label="8-digit pairing code">
+            <span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span><span class="code-cell" aria-hidden="true">—</span>
+          </div>
+          <div class="code-meta">
+            <div><span class="eyebrow timer-label">Expires in</span><span class="timer mono">--:--</span></div>
+            <p class="code-note">The app supplies the 8 digits and countdown. <strong>Approval starts the expiry timer.</strong></p>
+          </div>
+        </section>
+
+        <section class="host-block host-perms" aria-label="Permissions offered">
+          <div class="block-head">
+            <div>
+              <span class="eyebrow">PERMISSIONS</span>
+              <h2 class="block-head__title">What this phone offers</h2>
+            </div>
+            <span class="stamp block-head__meta">Editable</span>
+          </div>
+          <fieldset class="perm-list">
+            <legend class="sr-only">Permissions offered for this share</legend>
+            <label class="check perm">
+              <input class="check__input" type="checkbox" checked>
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">View</span><span class="check__desc">See this phone’s screen in real time.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox">
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Control</span><span class="check__desc">Tap, type, and press Back, Home, or Recents on this phone.</span></span>
+            </label>
+            <label class="check perm">
+              <input class="check__input" type="checkbox">
+              <span class="check__box"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg></span>
+              <span class="check__text"><span class="check__title">Files</span><span class="check__desc">Browse and download approved folders. Read-only.</span></span>
+            </label>
+          </fieldset>
+          <p class="perm-foot">Offered permissions allow a request. You still approve every request on this phone. Control and Files stay off until you turn them on.</p>
+        </section>
+
+        <aside class="host-side">
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-shield"/></svg>
+            <p><strong>You stay in control.</strong> Control is never granted without your approval on this phone. Access expires automatically.</p>
+          </div>
+          <div class="trust">
+            <svg class="icon icon--sm" aria-hidden="true"><use href="#i-eye"/></svg>
+            <p><strong>Always visible.</strong> This phone shows when it is being viewed or controlled. Stop sharing ends it from either phone.</p>
+          </div>
+        </aside>
+      </div>
+
+      <div class="stop-dock">
+        <div class="frame stop-dock__inner">
+          <div class="stop-dock__status"><span class="inline-status"><span class="glyph glyph--on"></span> Sharing active</span><span class="stop-dock__sub">Ends access immediately</span></div>
+          <button class="btn btn--solid btn--lg btn--strong stop-btn" type="button"><svg class="icon" aria-hidden="true"><use href="#i-stop"/></svg> Stop sharing</button>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+</body>
+</html>
