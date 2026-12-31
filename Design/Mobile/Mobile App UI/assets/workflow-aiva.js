@@ -45,8 +45,10 @@
   let gestureStart = null;
   let storageAvailable = true;
 
-  function action(key, label, { id = '', primary = false, glyph = '', danger = false, value = '', disabled = false } = {}) {
-    return `<button class="wf-button${primary ? ' wf-button-primary' : ''}${danger ? ' wf-button-danger' : ''}" type="button" data-ai-action="${key}" data-id="${e(id)}" data-value="${e(value)}"${disabled ? ' disabled' : ''}>${glyph ? icon(glyph) : ''}${e(label)}</button>`;
+  function action(key, label, { id = '', primary = false, glyph = '', danger = false, value = '', disabled = false, compact = false, tipEnd = false } = {}) {
+    const iconOnly = compact && glyph;
+    const tooltip = iconOnly ? ` aria-label="${e(label)}" data-icon-label="${e(label)}"${tipEnd ? ' data-tip-end' : ''}` : '';
+    return `<button class="wf-button${primary ? ' wf-button-primary' : ''}${danger ? ' wf-button-danger' : ''}${iconOnly ? ' compact-icon' : ''}" type="button" data-ai-action="${key}" data-id="${e(id)}" data-value="${e(value)}"${disabled ? ' disabled' : ''}${tooltip}>${glyph ? icon(glyph) : ''}${iconOnly ? '' : e(label)}</button>`;
   }
 
   function navAction(key, label, id = '') {
@@ -230,7 +232,7 @@
       ${missing.length ? warning(`Needed before execution: ${missing.join(', ')}.`) + controls(action('brief', 'Complete brief')) : ''}
       ${problems.length ? warning(problems.join(' ')) + controls(action('conflict', 'Review alternatives')) : ''}
       ${card('Execution steps', `<ol class="ai-timeline">${job.steps.map((step, index) => `<li><span class="ai-step-index">${index + 1}</span><span>${e(step)}</span></li>`).join('')}</ol>`)}
-      <p class="wf-task-meta">Execution is simulated locally while the app is open. The plan and completed steps are saved in this browser.</p>
+      <p class="wf-task-meta">Local simulation. Work runs while AIVA is open.</p>
       ${controls(action('approve-plan', 'Approve & Schedule', { primary: true }), action('run-now', 'Run Now'),
         action('edit-plan', 'Edit Plan'), action('save-plan', 'Save as Draft'))}
     `, 'Plan · Your approval required');
@@ -325,8 +327,8 @@
     ];
     const cancelled = state.jobs.filter((job) => job.status === status.cancelled);
     return renderFrame('AIVA Execution Queue', `
-      <p class="wf-task-meta">Scheduled work is stored locally. Simulations run while this app is open.</p>
-      ${controls(action('events', 'Execution alerts', { glyph: 'notifications' }), action('blueprints', 'Task blueprints', { glyph: 'workflow' }))}
+      <p class="wf-task-meta">Local simulation. Work runs while AIVA is open.</p>
+      ${controls(action('events', 'Execution alerts', { glyph: 'notifications', compact: true }), action('blueprints', 'Task blueprints', { glyph: 'workflow', compact: true }))}
       ${groups.map(([name, jobs]) => card(name, jobs.length
         ? `<ul class="wf-list">${jobs.map((job, index) => queueItem(job, index, name === 'Up Next')).join('')}</ul>`
         : empty('No tasks in this group.'))).join('')}
@@ -356,7 +358,7 @@
 
   function eventsPage() {
     return renderFrame('Execution alerts', `
-      ${controls(action('preferences', 'Alert preferences'), state.notifications.some((item) => !item.read) && action('read-events', 'Mark all as read'))}
+      ${controls(action('preferences', 'Alert preferences', { glyph: 'settings', compact: true }), state.notifications.some((item) => !item.read) && action('read-events', 'Mark all as read'))}
       ${state.notifications.length ? `<ul class="wf-list">${state.notifications.map((item) => `<li class="wf-card ai-job">
         ${navAction('open-alert', item.title, item.jobId)}<p>${e(item.message)}</p><div class="od-row wf-task-meta"><time>${date(item.time)}</time>${item.read ? '' : pill('New', 'teal')}</div>
       </li>`).join('')}</ul>` : empty('No execution alerts yet.')}
@@ -468,9 +470,9 @@
       reviewIndex = Math.max(0, Math.min(slideCount - 1, reviewIndex));
       return `<div class="ai-slide-region" data-ai-slide-region>${slideArt(content.slides[reviewIndex], reviewIndex, slideCount)}</div>
         <div class="ai-slide-controls od-row">
-          ${action('slide-prev', 'Previous', { disabled: reviewIndex === 0 })}
+          ${action('slide-prev', 'Previous slide', { glyph: 'chevron', compact: true, disabled: reviewIndex === 0 })}
           <span class="wf-task-meta">Slide ${reviewIndex + 1} of ${slideCount}</span>
-          ${action('slide-next', 'Next', { disabled: reviewIndex === slideCount - 1 })}
+          ${action('slide-next', 'Next slide', { glyph: 'chevron', compact: true, tipEnd: true, disabled: reviewIndex === slideCount - 1 })}
         </div>
         ${full ? '' : `<div class="ai-thumbnails od-rail" aria-label="Slide thumbnails">${content.slides.map((slide, index) => `
           <button type="button" class="ai-thumbnail" data-style="${e(slide.style)}" data-ai-action="jump-slide" data-value="${index}" aria-label="Slide ${index + 1}, ${e(slide.title)}" aria-current="${index === reviewIndex ? 'true' : 'false'}">
@@ -716,7 +718,7 @@
       ${!storageAvailable ? '<p class="ai-warning">Browser storage is unavailable. Keep this page open to retain AIVA work.</p>' : ''}
       ${workCard}
       <div class="ai-today-actions od-cluster">
-        ${action('queue', 'AIVA queue', { glyph: 'queue' })}
+        ${action('queue', 'AIVA queue', { glyph: 'queue', compact: true })}
         ${pending.length ? action('ready', `${pending.length} awaiting review`, { glyph: 'file' }) : ''}
         ${resumable ? action('resume-work', 'Resume work', { id: resumable.id }) : ''}
       </div>`);
@@ -746,7 +748,7 @@
       (reminders.length ? `<ul class="wf-list">${reminders.map((item) => `<li class="wf-card">
         ${navAction('open-job', item.name, item.id)}${facts([['Reminder time', date(item.reminder)]])}
         ${controls(action('reminder', 'Change reminder', { id: item.id }))}</li>`).join('')}</ul>` : '')
-      + controls(action('events', unread ? `Execution alerts · ${unread} new` : 'Execution alerts', { glyph: 'notifications' }), action('preferences', 'Alert preferences'))));
+      + controls(action('events', unread ? `Execution alerts · ${unread} new` : 'Execution alerts', { glyph: 'notifications', compact: !unread }), action('preferences', 'Alert preferences', { glyph: 'settings', compact: true }))));
   }
 
   function compare(job, change) {

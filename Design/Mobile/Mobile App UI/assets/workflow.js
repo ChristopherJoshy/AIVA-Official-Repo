@@ -67,8 +67,9 @@
       + detail('Planned finish', timeMarkup(task.slot?.end, 'Unscheduled'));
   }
 
-  function button(action, label, id = '', variant = '') {
-    return `<button type="button" class="wf-button ${variant}" data-wf-action="${action}" data-task-id="${safe(id)}">${label}</button>`;
+  function button(action, label, id = '', variant = '', compactIcon = '') {
+    const tooltip = compactIcon ? ` aria-label="${safe(label)}" data-icon-label="${safe(label)}"` : '';
+    return `<button type="button" class="wf-button ${variant}${compactIcon ? ' compact-icon' : ''}" data-wf-action="${action}" data-task-id="${safe(id)}"${tooltip}>${compactIcon ? glyph(compactIcon) : label}</button>`;
   }
 
   function empty(message) {
@@ -140,7 +141,7 @@
     const rows = data.sortedTasks([...matching, ...(aiva()?.taskEntries(filter.value, query, today) ?? [])]);
 
     const messages = {
-      active: 'No active tasks. Add a task to get started.',
+      active: 'No active tasks.',
       today: 'No active tasks are due or scheduled today.',
       attention: 'No tasks need attention.',
       completed: 'No completed tasks.',
@@ -180,7 +181,7 @@
             <dl class="wf-label-grid">${times(task)}</dl>
             <div>${button('suggest', 'Suggest a new slot', task.id)}</div></li>`).join('')}</ul>
         </section>`).join('')
-      : empty('No planned tasks. Find an available slot from a task or from Needs attention.');
+      : empty('No planned tasks. Open a task to find a slot.');
   }
 
   function renderReminders(now) {
@@ -301,7 +302,7 @@
       + detail('Prerequisite', prerequisiteLabel)
       + detail('Reminder time', timeMarkup(task.reminder, 'No reminder'));
     const actions = [
-      button('edit-task', 'Edit', task.id),
+      button('edit-task', 'Edit task', task.id, '', 'edit'),
       button('toggle-complete', task.completed ? 'Reopen' : 'Complete', task.id, 'wf-button-primary'),
     ];
     if (prerequisite) actions.push(button('prerequisite', 'Open prerequisite', task.id));

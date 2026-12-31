@@ -292,8 +292,6 @@
 
     .app-bar { justify-content: space-between; min-height: 44px; margin-bottom: calc(var(--space) * 3); }
     .brand { letter-spacing: .12em; font-size: .875rem; font-weight: 790; }
-    .brand-icon { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--surface); }
-    .brand-icon .od-icon { --od-icon-size: 19px; }
     .screen-title { font: 700 clamp(1.875rem, 7vw, 2.5rem)/1.08 var(--type-display); letter-spacing: -.045em; text-wrap: balance; }
 
     .signal-panel {
@@ -425,8 +423,19 @@
       font-weight: 650;
     }
     .pairing:has(.home-screen:not([hidden])) { height: 100%; padding: 0; }
-    .home-screen { grid-template-rows: minmax(0, 1fr) auto; }
-    .home-scroll { padding: calc(var(--space) * 2) var(--gutter) var(--gutter); }
+    .home-screen {
+      --home-dock-height: 60px;
+      --home-dock-gap: 12px;
+      --home-scroll-clearance: calc(var(--home-dock-height) + var(--home-dock-gap) + var(--gutter));
+      position: relative;
+      grid-template-rows: minmax(0, 1fr);
+    }
+    .home-scroll {
+      padding: calc(var(--space) * 2) var(--gutter) var(--home-scroll-clearance);
+      scrollbar-width: none;
+      scroll-padding-block-end: var(--home-scroll-clearance);
+    }
+    .home-scroll::-webkit-scrollbar { display: none; }
     .home-header { justify-content: space-between; margin-bottom: 12px; }
     .home-title { font: 700 clamp(1.5rem, 6vw, 2rem)/1.15 var(--type-display); letter-spacing: -.035em; }
     .home-battery {
@@ -496,10 +505,17 @@
     .home-device .device-name { overflow-wrap: anywhere; }
     .home-device .device-affordance { --od-icon-size: 18px; }
     .home-nav {
+      position: absolute;
+      z-index: 3;
+      inset-inline: var(--gutter);
+      inset-block-end: var(--home-dock-gap);
+      block-size: var(--home-dock-height);
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: var(--space);
-      padding: var(--space) var(--gutter);
-      border-top: 1px solid var(--line);
+      padding: 4px var(--space);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgb(0 0 0 / 48%);
       background: var(--surface);
     }
     .pairing .home-nav-button {
@@ -583,7 +599,22 @@
   </style>
   <link rel="stylesheet" href="assets/workflow.css" />
   <link rel="stylesheet" href="assets/workflow-aiva.css" />
-</head>
+  <link rel="stylesheet" href="assets/monochrome.css" />
+  <link rel="stylesheet" href="assets/my-home.css" />
+<link rel="stylesheet" href="assets/career.css"><style>
+#home-dashboard>.home-header{grid-template-areas:"name";grid-template-columns:1fr;margin-bottom:12px}
+#home-dashboard .robot-viewer{margin:4px 0 12px}
+#home-dashboard .model-stage{aspect-ratio:1.45}
+#home-dashboard .mh-hero{background:var(--surface);gap:4px}
+#home-dashboard .mh-summary{color:var(--muted)}
+#model-fallback{filter:grayscale(1);mix-blend-mode:normal;border-radius:14px}
+#discovery .app-bar{justify-content:flex-start;gap:12px}
+#open-other-menu .home-nav-label{right:0;left:auto;transform:none}
+</style><style>
+#close-home.mh-pair{grid-area:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:500 14px var(--type-display);--od-icon-size:18px}
+#close-home.mh-pair:hover{border-color:var(--ink)}
+.mh-section-head{flex-wrap:wrap}
+</style><link rel="stylesheet" href="assets/assistant.css"></head>
 <body>
   <div class="phone-frame" data-phone-shell data-platform="neutral">
     <span class="hardware-button volume" aria-hidden="true"></span>
@@ -594,7 +625,6 @@
         <!-- APP CONTENT START -->
         <div class="pairing">
           <svg class="icon-library" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false">
-            <symbol id="icon-hub" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/></symbol>
             <symbol id="icon-phone" viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 17.5h2"/></symbol>
             <symbol id="icon-laptop" viewBox="0 0 24 24"><path d="M4.5 16V7.5A1.5 1.5 0 0 1 6 6h12a1.5 1.5 0 0 1 1.5 1.5V16M3 16h18v1a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
             <symbol id="icon-sensor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 3v3m6-3v3M9 18v3m6-3v3M3 9h3m-3 6h3m12-6h3m-3 6h3"/></symbol>
@@ -621,27 +651,25 @@
             <symbol id="icon-spark" viewBox="0 0 24 24"><path d="M12 3c1.1 5.2 3.8 7.9 9 9-5.2 1.1-7.9 3.8-9 9-1.1-5.2-3.8-7.9-9-9 5.2-1.1 7.9-3.8 9-9ZM19 3v4m-2-2h4"/></symbol>
             <symbol id="icon-file" viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9Zm0 0v6h6M8 13h8m-8 4h6"/></symbol>
             <symbol id="icon-queue" viewBox="0 0 24 24"><path d="M4 6h16M4 12h12M4 18h8m5-3 3 3-3 3"/></symbol>
+            <symbol id="icon-tasks" viewBox="0 0 24 24"><path d="M9 6h11m-11 6h11m-11 6h11M4 6h.01M4 12h.01M4 18h.01"/></symbol>
+            <symbol id="icon-edit" viewBox="0 0 24 24"><path d="m4 16-1 5 5-1L20 8a2.1 2.1 0 0 0-4-4ZM14 6l4 4"/></symbol>
             <symbol id="icon-settings" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2" fill="var(--surface)"/><circle cx="16" cy="12" r="2" fill="var(--surface)"/><circle cx="10" cy="17" r="2" fill="var(--surface)"/></symbol>
             <symbol id="icon-light" viewBox="0 0 24 24"><path d="M8 16a5.5 5.5 0 1 1 8 0l-1 1H9l-1-1Zm1 3h6m-5 2h4"/></symbol>
             <symbol id="icon-washer" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M5 8h14M8 5.5h.01M11 5.5h.01"/><circle cx="12" cy="14" r="3.5"/></symbol>
             <symbol id="icon-vacuum" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M5 15h14m-8-5h2m-1-1v2"/></symbol>
             <symbol id="icon-tv" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 20h8m-4-3v3"/></symbol>
+            <symbol id="icon-door" viewBox="0 0 24 24"><path d="M5 21V4a1 1 0 0 1 1-1h12a1 1 0 0 1 1 1v17M3 21h18M14.5 12h.01"/></symbol>
+            <symbol id="icon-flame" viewBox="0 0 24 24"><path d="M12 21c3.6 0 6-2.4 6-5.5 0-4.6-4.4-5.6-4-11.5-3 2-6 5.5-6 9.5C8 18 9.7 21 12 21Z"/><path d="M12 21c-1.4 0-2.5-1.1-2.5-2.6 0-1.9 1.5-2.4 2.5-4.4 1 2 2.5 2.5 2.5 4.4 0 1.5-1.1 2.6-2.5 2.6Z"/></symbol>
+            <symbol id="icon-window" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="1.5"/><path d="M12 4v16M3 12h18"/></symbol>
+            <symbol id="icon-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3.5 7 8.5 6 8.5-6"/></symbol>
+            <symbol id="icon-wifi-off" viewBox="0 0 24 24"><path d="M3 9a14 14 0 0 1 5.4-2.6M14.3 6.2A14 14 0 0 1 21 9M6 12a9.3 9.3 0 0 1 4-2.1M14.5 10.2A9.3 9.3 0 0 1 18 12m-9 3a4.7 4.7 0 0 1 6 0m-3 3h.01M4 4l16 16"/></symbol>
           </svg>
 
           <section id="discovery" aria-labelledby="pairing-title">
-            <header class="app-bar od-row">
-              <div class="brand od-row">
-                <span class="brand-icon" aria-hidden="true"><svg class="od-icon"><use href="#icon-hub"/></svg></span>
-                <span>AIVA</span>
-              </div>
-            </header>
-            <button class="signal-panel robot-panel" id="open-home" type="button" aria-label="Open AIVA home">
-              <img class="od-media robot-image" src="assets/aiva-quadruped.webp" width="800" height="640" alt="The AIVA prototype with four articulated legs" />
-              <svg class="od-icon robot-entry-icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
-            </button>
+            <header class="app-bar od-row"><button id="open-home" class="icon-button" aria-label="Back to My Home"><svg class="od-icon"><use href="#icon-back"/></svg></button><div class="brand">AIVA</div></header>
             <div class="discovery-intro od-stack">
               <h1 class="screen-title" id="pairing-title" tabindex="-1">Pair a device</h1>
-              <p class="scan-caption" id="scan-label">Local discovery</p>
+              <p class="scan-caption" id="scan-label"></p>
             </div>
 
             <section aria-labelledby="available-title">
@@ -665,34 +693,72 @@
             <div class="home-scroll od-scroll" id="home-scroll">
               <div id="home-dashboard">
                 <header class="home-header od-row">
-                  <button class="icon-button" id="close-home" type="button" aria-label="Back to pairing" title="Back to pairing">
-                    <svg class="od-icon" aria-hidden="true"><use href="#icon-back"/></svg>
-                  </button>
-                  <h1 class="home-title" id="home-title" tabindex="-1">AIVA</h1>
-                  <div class="home-battery od-row">
+
+                  <h1 class="home-title" id="home-title" tabindex="-1">My Home</h1>
+
+                </header>
+                <div class="od-row" style="justify-content:space-between"><div class="home-battery od-row">
                     <svg class="od-icon" aria-hidden="true"><use href="#icon-battery"/></svg>
                     <span class="sr-only">Robot battery</span>
                     <span class="od-nowrap">100%</span>
-                  </div>
-                </header>
-                <div class="home-status od-row">
+                  </div><div class="home-status od-row">
                   <span class="od-row"><svg class="od-icon" aria-hidden="true"><use href="#icon-check"/></svg>Connected</span>
                 </div>
 
-                <figure class="robot-viewer">
+                </div><figure class="robot-viewer">
                   <div class="model-stage">
-                    <img class="od-media robot-image" id="model-fallback" src="assets/aiva-quadruped.webp" width="800" height="640" alt="The AIVA prototype with four articulated legs" />
-                    <canvas class="robot-canvas" id="robot-canvas" role="img" tabindex="0" aria-label="3D model of the four-legged AIVA robot. Use the arrow keys to rotate." hidden></canvas>
+                    <img class="od-media robot-image" id="model-fallback" src="image-6.png" width="395" height="307" alt="AIVA four-wheel car" />
+                    <canvas class="robot-canvas" id="robot-canvas" role="img" tabindex="0" aria-label="3D model of the four-wheeled AIVA car. Use the arrow keys to rotate." hidden></canvas>
                   </div>
                   <figcaption class="model-hint od-row" id="model-hint" hidden>
-                    <svg class="od-icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Drag to rotate
+                    <svg class="od-icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Rotate
                   </figcaption>
                 </figure>
 
-                <section class="home-devices" aria-labelledby="connected-title">
-                  <h2 class="section-title" id="connected-title">Connected devices</h2>
-                  <ul class="device-list od-stack" id="connected-devices"></ul>
-                </section>
+                <div class="my-home" id="my-home">
+                  <section class="mh-hero" aria-labelledby="mh-now-title">
+                    <div class="mh-hero-top">
+                      <div class="od-field od-fill">
+                        <span class="mh-kicker">AIVA now</span>
+                        <h2 class="mh-hero-title" id="mh-now-title">Patrolling the hallway</h2>
+
+                      </div>
+                      <span class="mh-live"><span class="mh-live-dot" aria-hidden="true"></span>Sample</span>
+                    </div>
+                    <p class="mh-summary">Checking the back door.<br>Returning to the dock in 18 min.</p>
+                    </section>
+
+                  <div class="mh-stats" id="mh-stats" role="group" aria-label="Home summary"></div>
+
+                  <section class="mh-section" aria-labelledby="mh-devices-title">
+                    <header class="mh-section-head">
+                      <h2 class="mh-section-title" id="mh-devices-title">Devices</h2>
+                      <button class="mh-pair" id="close-home" type="button" aria-label="Pair new device" title="Pair new device">
+                    <svg class="od-icon" aria-hidden="true"><use href="#icon-plus"/></svg>
+                  <span>Pair new device</span></button>
+                    </header>
+                    <span class="mh-count" id="mh-device-count" aria-live="polite"></span>
+                    <div class="mh-filters" role="group" aria-label="Filter devices">
+                      <button class="mh-filter" type="button" data-device-filter="on" aria-pressed="true">On</button>
+                      <button class="mh-filter" type="button" data-device-filter="all" aria-pressed="false">All</button>
+                      <button class="mh-filter" type="button" data-device-filter="care" aria-pressed="false">Needs care</button>
+                    </div>
+                    <ul class="mh-list" id="mh-device-list"></ul>
+                    <p class="mh-empty" id="mh-device-empty" hidden>No devices match this filter.</p>
+                  </section>
+
+                  <section class="mh-section" aria-labelledby="mh-family-title">
+                    <header class="mh-section-head">
+                      <h2 class="mh-section-title" id="mh-family-title">Family</h2>
+                      <span class="mh-count">3 people</span>
+                    </header>
+                    <ul class="mh-family-list" id="mh-family-list"></ul>
+                  </section>
+
+                  <p class="sr-only" id="mh-status" role="status"></p>
+                </div>
+
+
               </div>
 
               <section id="home-section" aria-labelledby="home-section-title" hidden>
@@ -702,10 +768,30 @@
                   </button>
                   <h1 class="home-title od-fill" id="home-section-title" tabindex="-1"></h1>
                 </header>
-                <div class="signal-panel home-placeholder" id="home-placeholder">
+                <div id="career" hidden></div><div id="suite" hidden></div><div class="signal-panel home-placeholder" id="home-placeholder">
                   <svg class="od-icon" aria-hidden="true"><use id="home-section-icon" href="#icon-other"/></svg>
                   <p>Coming soon</p>
                 </div>
+
+                <div class="notifications" id="notifications" hidden>
+                  <p class="mh-kicker">Sample alerts</p>
+                  <div class="nt-toolbar">
+                    <p class="nt-count" id="nt-count"></p>
+                    <button class="nt-mark-all" id="nt-mark-all" type="button">
+                      <svg class="od-icon" aria-hidden="true"><use href="#icon-check"/></svg>Mark all read
+                    </button>
+                  </div>
+                  <div class="mh-filters" role="group" aria-label="Filter notifications">
+                    <button class="mh-filter" type="button" data-nt-filter="all" aria-pressed="true">All</button>
+                    <button class="mh-filter" type="button" data-nt-filter="safety" aria-pressed="false">Safety</button>
+                    <button class="mh-filter" type="button" data-nt-filter="battery" aria-pressed="false">Battery</button>
+                    <button class="mh-filter" type="button" data-nt-filter="mail" aria-pressed="false">Mail</button>
+                  </div>
+                  <ul class="mh-list" id="nt-list"></ul>
+                  <p class="nt-empty" id="nt-empty" hidden>No notifications right now.</p>
+                  <p class="sr-only" id="nt-status" role="status"></p>
+                </div>
+
                 <div class="workflow" id="workflow" hidden>
                   <div id="wf-core">
                   <section class="wf-today" aria-labelledby="wf-today-title">
@@ -718,22 +804,22 @@
                   <div id="wf-aiva-today" class="wf-panel ai-today" hidden></div>
 
                   <div class="wf-tabs od-grid" role="tablist" aria-label="Workflow views">
-                    <button class="wf-tab" id="wf-tab-tasks" type="button" role="tab" aria-selected="true" aria-controls="wf-tasks">Tasks</button>
-                    <button class="wf-tab" id="wf-tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="wf-schedule" tabindex="-1">Schedule</button>
-                    <button class="wf-tab" id="wf-tab-reminders" type="button" role="tab" aria-selected="false" aria-controls="wf-reminders" tabindex="-1">Reminders</button>
+                    <button class="wf-tab" id="wf-tab-tasks" type="button" role="tab" aria-selected="true" aria-controls="wf-tasks"><svg class="od-icon" aria-hidden="true"><use href="#icon-tasks"/></svg><span>Tasks</span></button>
+                    <button class="wf-tab" id="wf-tab-schedule" type="button" role="tab" aria-selected="false" aria-controls="wf-schedule" tabindex="-1"><svg class="od-icon" aria-hidden="true"><use href="#icon-calendar"/></svg><span>Schedule</span></button>
+                    <button class="wf-tab" id="wf-tab-reminders" type="button" role="tab" aria-selected="false" aria-controls="wf-reminders" tabindex="-1"><svg class="od-icon" aria-hidden="true"><use href="#icon-notifications"/></svg><span>Reminders</span></button>
                   </div>
 
                   <section class="wf-panel" id="wf-tasks" role="tabpanel" aria-labelledby="wf-tab-tasks">
                     <header class="wf-heading-row od-row">
                       <h2 class="section-title">Tasks</h2>
-                      <button class="wf-button wf-button-primary" id="wf-add" type="button" data-wf-action="add">
-                        <svg class="od-icon" aria-hidden="true"><use href="#icon-plus"/></svg>Add task
+                      <button class="wf-button wf-button-primary compact-icon" id="wf-add" type="button" data-wf-action="add" aria-label="Add task" data-icon-label="Add task" data-tip-end>
+                        <svg class="od-icon" aria-hidden="true"><use href="#icon-plus"/></svg>
                       </button>
                     </header>
                     <div class="wf-filter-row">
                       <label class="wf-field">
                         <span class="wf-label">Search tasks</span>
-                        <span class="wf-search"><svg class="od-icon" aria-hidden="true"><use href="#icon-search"/></svg><input class="wf-input" id="wf-search" type="search" placeholder="Task name or project" /></span>
+                        <span class="wf-search"><svg class="od-icon" aria-hidden="true"><use href="#icon-search"/></svg><input class="wf-input" id="wf-search" type="search" placeholder="Name or project" /></span>
                       </label>
                       <label class="wf-field">
                         <span class="wf-label">Filter</span>
@@ -773,8 +859,8 @@
                   <section class="wf-panel" id="wf-reminders" role="tabpanel" aria-labelledby="wf-tab-reminders" hidden>
                     <header class="wf-heading-row od-row">
                       <h2 class="section-title" id="wf-reminders-title" tabindex="-1">Reminders</h2>
-                      <button class="wf-button wf-button-primary" type="button" data-wf-action="set-reminder">
-                        <svg class="od-icon" aria-hidden="true"><use href="#icon-plus"/></svg>Set reminder
+                      <button class="wf-button wf-button-primary compact-icon" type="button" data-wf-action="set-reminder" aria-label="Set reminder" data-icon-label="Set reminder" data-tip-end>
+                        <svg class="od-icon" aria-hidden="true"><use href="#icon-plus"/></svg>
                       </button>
                     </header>
                     <div id="wf-reminder-list"></div>
@@ -800,31 +886,20 @@
             </div>
 
             <nav class="home-nav od-grid" aria-label="AIVA sections">
-              <button class="home-nav-button" type="button" aria-label="Chat" aria-pressed="false">
-                <svg class="od-icon" aria-hidden="true"><use href="#icon-chat"/></svg>
-                <span class="home-nav-label" aria-hidden="true">Chat</span>
-              </button>
-              <button class="home-nav-button" type="button" aria-label="Permissions" aria-pressed="false">
-                <svg class="od-icon" aria-hidden="true"><use href="#icon-permissions"/></svg>
-                <span class="home-nav-label" aria-hidden="true">Permissions</span>
-              </button>
-              <div class="other-nav-slot" id="other-nav-slot">
-                <button class="home-nav-button" id="open-other-menu" type="button" aria-label="Other" aria-pressed="false" aria-expanded="false" aria-controls="other-options">
+              <button class="home-nav-button" aria-label="My Home" aria-pressed="true"><svg class="od-icon" aria-hidden="true"><use href="#icon-my-home"/></svg><span class="home-nav-label" aria-hidden="true">My Home</span></button>
+<button class="home-nav-button" aria-label="Chat" aria-pressed="false"><svg class="od-icon" aria-hidden="true"><use href="#icon-chat"/></svg><span class="home-nav-label" aria-hidden="true">Chat</span></button>
+<button class="home-nav-button" aria-label="Notifications" aria-pressed="false"><svg class="od-icon" aria-hidden="true"><use href="#icon-notifications"/></svg><span class="home-nav-label" aria-hidden="true">Notifications</span></button>
+<div class="other-nav-slot" id="other-nav-slot">
+                <button class="home-nav-button" id="open-other-menu" type="button" aria-label="Others" aria-pressed="false" aria-expanded="false" aria-controls="other-options">
                   <svg class="od-icon" aria-hidden="true"><use href="#icon-other"/></svg>
-                  <span class="home-nav-label" aria-hidden="true">Other</span>
+                  <span class="home-nav-label" aria-hidden="true">Others</span>
                 </button>
                 <ul class="other-menu" id="other-options" aria-label="Other options" hidden>
-                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-workflow" data-workflow-option><span>My Workflow</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
-                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-my-home"><span>My Home</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
-                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-career"><span>Career Guide</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
-                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-notifications"><span>Notifications</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
-                </ul>
+                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-workflow" data-section-panel="workflow"><svg class="od-icon" aria-hidden="true"><use href="#icon-workflow"/></svg><span class="od-fill">My Workflow</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
+                  <li><button class="other-option od-row" type="button" data-section-panel="career" data-section-icon="#icon-career"><svg class="od-icon" aria-hidden="true"><use href="#icon-career"/></svg><span class="od-fill">Career Guide</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
+                  <li><button class="other-option od-row" data-section-icon="#icon-permissions"><svg class="od-icon"><use href="#icon-permissions"/></svg><span class="od-fill">Permissions</span><svg class="od-icon"><use href="#icon-chevron"/></svg></button></li><li><button class="other-option od-row" data-section-icon="#icon-settings"><svg class="od-icon"><use href="#icon-settings"/></svg><span class="od-fill">Settings</span><svg class="od-icon"><use href="#icon-chevron"/></svg></button></li></ul>
               </div>
-              <button class="home-nav-button" type="button" aria-label="Settings" aria-pressed="false">
-                <svg class="od-icon" aria-hidden="true"><use href="#icon-settings"/></svg>
-                <span class="home-nav-label" aria-hidden="true">Settings</span>
-              </button>
-            </nav>
+              </nav>
           </section>
 
           <section id="details" aria-labelledby="device-title" hidden>
@@ -880,9 +955,12 @@
                 <span class="device-icon" aria-hidden="true"><svg class="od-icon"><use data-kind-icon/></svg></span>
                 <span class="od-field od-fill">
                   <span class="device-name od-truncate" data-device-name></span>
-                  <span class="device-connection" data-device-connection></span>
+                  <span class="sr-only" data-device-connection></span>
                 </span>
-                <svg class="od-icon device-affordance" aria-hidden="true"><use data-row-icon/></svg>
+                <span class="device-row-tail od-row" aria-hidden="true">
+                  <svg class="od-icon device-wifi"><use href="#icon-wifi"/></svg>
+                  <svg class="od-icon device-affordance"><use data-row-icon/></svg>
+                </span>
               </button>
             </li>
           </template>
@@ -919,6 +997,8 @@
   <script src="assets/workflow-deliverables.js"></script>
   <script src="assets/workflow-execution.js"></script>
   <script src="assets/workflow-aiva.js"></script>
+  <script src="assets/my-home.js"></script>
+  <script src="assets/monochrome-controls.js"></script>
   <script>
     'use strict';
 
@@ -985,7 +1065,7 @@
     const otherMenu = document.getElementById('other-options');
     const otherOptions = Array.from(otherMenu.querySelectorAll('button'));
     const homeDeviceTemplate = document.getElementById('home-device-template');
-    const connectedList = document.getElementById('connected-devices');
+
     const modelCanvas = document.querySelector('canvas#robot-canvas');
     const modelFallback = document.getElementById('model-fallback');
     const modelHint = document.getElementById('model-hint');
@@ -1019,15 +1099,10 @@
       const paired = devices.filter((device) => pairedIds.has(device.id));
       rowButtons.clear();
       availableList.replaceChildren(...available.map(createRow));
+      document.dispatchEvent(new CustomEvent("aiva:connected-devices", {detail:{devices:paired}}));
       pairedList.replaceChildren(...paired.map(createRow));
       emptyState.hidden = available.length > 0;
       pairedSection.hidden = paired.length === 0;
-      connectedList.replaceChildren(...[...initialConnectedDevices, ...paired].map((device) => {
-        const row = homeDeviceTemplate.content.firstElementChild.cloneNode(true);
-        row.querySelector('[data-home-kind]').setAttribute('href', `#icon-${device.kind}`);
-        row.querySelector('[data-home-name]').textContent = device.name;
-        return row;
-      }));
     }
 
     function showModelPhoto() {
@@ -1080,8 +1155,8 @@
       otherButton.setAttribute('aria-expanded', 'false');
     }
 
-    /** @param {string} title @param {string} icon @param {Element} navButton @param {boolean} [showWorkflow] */
-    function showHomeSection(title, icon, navButton, showWorkflow = false) {
+    /** @param {string} title @param {string} icon @param {Element} navButton @param {string} [panel] */
+    function showHomeSection(title, icon, navButton, panel = "") {
       closeOtherMenu();
       if (!homeDashboard.hidden) dashboardScrollTop = homeScroll.scrollTop;
       for (const item of homeNavButtons) item.setAttribute('aria-pressed', String(item === navButton));
@@ -1092,7 +1167,12 @@
       closeHomeSection.title = backLabel;
       homeDashboard.hidden = true;
       homeSection.hidden = false;
-      homePlaceholder.hidden = showWorkflow;
+      const showWorkflow = panel === 'workflow';
+      homePlaceholder.hidden = true; window.showSuite?.(title);
+      for (const id of ['notifications','career']) {
+        document.getElementById(id).hidden = panel !== id;
+        if (panel === id) document.dispatchEvent(new Event('aiva:' + id + '-open'));
+      }
       workflow.hidden = !showWorkflow;
       if (showWorkflow) workflow.dispatchEvent(new Event('workflow-open'));
       homeScroll.scrollTop = 0;
@@ -1102,8 +1182,9 @@
     closeHomeSection.addEventListener('click', () => {
       const activeButton = homeNavButtons.find((button) => button.getAttribute('aria-pressed') === 'true');
       activeButton?.setAttribute('aria-pressed', 'false');
-      homeSection.hidden = true;
+      window.showSuite?.(""); homeSection.hidden = true;
       homeDashboard.hidden = false;
+      homeNavButtons[0].setAttribute('aria-pressed','true');
       homeScroll.scrollTop = dashboardScrollTop;
       if (activeOtherOption) {
         const previousOption = activeOtherOption;
@@ -1117,7 +1198,7 @@
     for (const option of otherOptions) {
       option.addEventListener('click', () => {
         activeOtherOption = option;
-        showHomeSection(option.textContent.trim(), option.dataset.sectionIcon, otherButton, option.hasAttribute('data-workflow-option'));
+        showHomeSection(option.textContent.trim(), option.dataset.sectionIcon, otherButton, option.dataset.sectionPanel);
       });
     }
 
@@ -1186,7 +1267,13 @@
           return;
         }
         activeOtherOption = null;
-        showHomeSection(button.getAttribute('aria-label'), button.querySelector('use').getAttribute('href'), button);
+        closeOtherMenu();
+        if(button === homeNavButtons[0]){
+          if (!homeSection.hidden) { window.showSuite?.(""); document.getElementById("career").hidden=true; closeHomeSection.click(); }
+          else homeScroll.scrollTop=0;
+          return;
+        }
+        showHomeSection(button.getAttribute('aria-label'), button.querySelector('use').getAttribute('href'), button, button===homeNavButtons[2]?'notifications':'');
       });
     }
 
@@ -1259,7 +1346,7 @@
       if (scanning) return;
       scanning = true;
       scanButton.setAttribute('aria-disabled', 'true');
-      scanLabel.textContent = 'Scanning for devices…';
+      scanLabel.textContent = 'Scanning…';
       announcement.textContent = 'Scanning for devices.';
       window.setTimeout(() => {
         const count = devices.length - pairedIds.size;
@@ -1272,6 +1359,7 @@
     });
 
     renderLists();
+    openHomeButton.click();
   </script>
-</body>
+<script src="assets/vendor/pdf.js"></script><script src="assets/career.js"></script><script src="assets/assistant.js"></script></body>
 </html>

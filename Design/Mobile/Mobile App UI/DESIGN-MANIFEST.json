@@ -7,7 +7,17 @@
       "AIVA_phase_I_report_corrected.pdf",
       "assets/aiva-model.js",
       "assets/aiva-quadruped.webp",
+      "assets/assistant.css",
+      "assets/assistant.js",
+      "assets/career.css",
+      "assets/career.js",
       "assets/credits.json",
+      "assets/fonts/PixelifySans-OFL.txt",
+      "assets/fonts/PixelifySans.ttf",
+      "assets/monochrome-controls.js",
+      "assets/monochrome.css",
+      "assets/my-home.css",
+      "assets/my-home.js",
       "assets/workflow-aiva.css",
       "assets/workflow-aiva.js",
       "assets/workflow-data.js",
@@ -17,6 +27,10 @@
       "assets/workflow.js",
       "image-1.png",
       "image-2.png",
+      "image-3.png",
+      "image-4.png",
+      "image-5.png",
+      "image-6.png",
       "image.png",
       "index.html"
     ],
@@ -24,11 +38,19 @@
       "index.html"
     ],
     "css": [
+      "assets/assistant.css",
+      "assets/career.css",
+      "assets/monochrome.css",
+      "assets/my-home.css",
       "assets/workflow-aiva.css",
       "assets/workflow.css"
     ],
     "scriptsAndComponents": [
       "assets/aiva-model.js",
+      "assets/assistant.js",
+      "assets/career.js",
+      "assets/monochrome-controls.js",
+      "assets/my-home.js",
       "assets/workflow-aiva.js",
       "assets/workflow-data.js",
       "assets/workflow-deliverables.js",
@@ -39,8 +61,14 @@
       "AIVA_phase_I_report_corrected.pdf",
       "assets/aiva-quadruped.webp",
       "assets/credits.json",
+      "assets/fonts/PixelifySans-OFL.txt",
+      "assets/fonts/PixelifySans.ttf",
       "image-1.png",
       "image-2.png",
+      "image-3.png",
+      "image-4.png",
+      "image-5.png",
+      "image-6.png",
       "image.png"
     ]
   },
@@ -82,6 +110,10 @@
   },
   "tokens": {
     "source": [
+      "assets/assistant.css",
+      "assets/career.css",
+      "assets/monochrome.css",
+      "assets/my-home.css",
       "assets/workflow-aiva.css",
       "assets/workflow.css"
     ],
@@ -103,6 +135,10 @@
   "interactions": {
     "source": [
       "assets/aiva-model.js",
+      "assets/assistant.js",
+      "assets/career.js",
+      "assets/monochrome-controls.js",
+      "assets/my-home.js",
       "assets/workflow-aiva.js",
       "assets/workflow-data.js",
       "assets/workflow-deliverables.js",

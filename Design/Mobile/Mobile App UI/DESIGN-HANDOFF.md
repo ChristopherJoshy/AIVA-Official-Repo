@@ -12,9 +12,9 @@ This archive is the source of truth for turning the design into production code.
 ## Source map
 - Primary entry: `index.html`
 - HTML screens detected: 1
-- Stylesheets detected: 2
-- Script/component files detected: 6
-- Supporting assets detected: 6
+- Stylesheets detected: 6
+- Script/component files detected: 10
+- Supporting assets detected: 12
 
 ## Responsive contract
 Validate the implementation across this 2025–2026 viewport matrix:
@@ -66,11 +66,19 @@ For responsive web exports, treat these as a modern breakpoint system for one ad
 - `index.html`
 
 ## Styles
+- `assets/assistant.css`
+- `assets/career.css`
+- `assets/monochrome.css`
+- `assets/my-home.css`
 - `assets/workflow-aiva.css`
 - `assets/workflow.css`
 
 ## Scripts/components
 - `assets/aiva-model.js`
+- `assets/assistant.js`
+- `assets/career.js`
+- `assets/monochrome-controls.js`
+- `assets/my-home.js`
 - `assets/workflow-aiva.js`
 - `assets/workflow-data.js`
 - `assets/workflow-deliverables.js`
@@ -81,8 +89,14 @@ For responsive web exports, treat these as a modern breakpoint system for one ad
 - `AIVA_phase_I_report_corrected.pdf`
 - `assets/aiva-quadruped.webp`
 - `assets/credits.json`
+- `assets/fonts/PixelifySans-OFL.txt`
+- `assets/fonts/PixelifySans.ttf`
 - `image-1.png`
 - `image-2.png`
+- `image-3.png`
+- `image-4.png`
+- `image-5.png`
+- `image-6.png`
 - `image.png`
 
 ## Coding checklist for AI tools

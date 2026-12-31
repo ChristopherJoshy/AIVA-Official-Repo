@@ -1,0 +1,36 @@
+#career{line-height:1.5;overflow-wrap:anywhere;padding-bottom:24px;--pad:16px;--radius:14px}
+#career :is(h2,h3,p){margin:8px 0}
+#career h2,#career h3,#career summary,#career strong{font-family:var(--type-display);font-weight:500;line-height:1.2}
+#career h2{font-size:22px;margin-top:24px}
+#career h3,#career strong{font-size:19px}
+#career small,#career label{display:block;color:var(--muted);font-size:14px}
+#career :is(button,select,input,textarea),#cgTools button{font:inherit;font-size:14px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);min-height:44px;padding:8px 12px;max-width:100%}
+#career :is(select,input,textarea){width:100%;margin:4px 0 8px}
+#career button:hover,#career summary:hover,#cgTools button:hover{border-color:var(--ink);cursor:pointer}
+#career button.active,#career button.primary{background:var(--ink);color:var(--page)}
+#career .row,#cgTools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#cgTools button,#career .plain{padding:0;min-width:44px;background:transparent;border:none;font-size:22px}
+#career .rail{display:flex;overflow:auto;gap:8px;scrollbar-width:none;padding:8px 0;scroll-snap-type:x proximity}
+#career .rail>*{flex:none;scroll-snap-align:start}
+#career .tabs button{border:0;border-radius:0;background:none;color:var(--muted);padding:8px;font:16px var(--type-display)}
+#career .tabs .active{color:var(--ink);border-bottom:2px solid}
+#career article,#career details{padding:var(--pad);border-radius:var(--radius);border:1px solid var(--line);background:var(--surface);margin:8px 0}
+#career .rail article{width:84%;margin:0}
+#career .insight{background:linear-gradient(130deg,#353535,#191919 75%)}
+#career summary{cursor:pointer;line-height:28px}
+#career .tag{font-size:13px;border:1px solid var(--signal-line);border-radius:24px;padding:5px 10px}
+#career .art{display:block;width:100%;height:122px;background:radial-gradient(ellipse,#444,#121212);border-radius:10px;margin-bottom:12px}
+#career .chart{width:100%;display:block;max-height:280px}
+#career .path{border-left:1px dashed var(--muted);padding-left:12px;margin:16px 4px}
+#career progress{width:100%;accent-color:white;height:8px}
+#career .dock{position:sticky;bottom:0;background:var(--page);padding:8px 0;display:flex;gap:8px}
+#career .dock button{flex:1;padding:4px}
+#career a{color:inherit;text-decoration:underline;display:block;padding:12px 0}
+#career :focus-visible,#cgTools :focus-visible{outline:2px solid white;outline-offset:-2px}
+#career .avatar{width:52px;height:52px;border-radius:50%;background:#343434}
+#career table{border-collapse:separate;border-spacing:0;font-size:14px}
+#career th,#career td{min-width:132px;padding:10px;border-bottom:1px solid var(--line);vertical-align:top;text-align:left}
+#career th{position:sticky;left:0;min-width:98px;background:var(--surface)}
+#career .grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#career .grid button{text-align:left}
+@media(prefers-reduced-motion:no-preference){#career article,#career details[open]{animation:cgIn .2s ease-out}@keyframes cgIn{from{opacity:.3;transform:translateY(4px)}}}
