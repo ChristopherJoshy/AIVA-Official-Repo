@@ -1,0 +1,45 @@
+#suite,#saTools,#saSheet{font:400 1rem/1.5 system-ui;color:var(--ink);overflow-wrap:anywhere;--od-icon-size:20px}
+:is(#suite,#saTools,#saSheet) :is(button,input,textarea,select){font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:12px;min-height:44px;min-width:0;padding:9px 12px;max-width:100%}
+:is(#suite,#saTools,#saSheet) button{display:inline-flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-size:.9rem;text-align:left}
+:is(#suite,#saTools,#saSheet) button:hover{border-color:var(--muted)}
+:is(#suite,#saTools,#saSheet) button.icon{width:44px;padding:0;border:none;background:none}
+:is(#suite,#saSheet) .saGroup{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:10px 0 18px}
+:is(#suite,#saSheet) .saRow{display:flex;width:100%;justify-content:flex-start;align-items:center;gap:12px;padding:13px 12px;border:0;border-radius:0;background:transparent;font-size:.96rem}
+:is(#suite,#saSheet) .saRow+.saRow{border-top:1px solid var(--line)}
+:is(#suite,#saSheet) .saRow:hover{background:var(--signal-field)}
+.saRow>span:first-of-type{flex:1;min-width:0}
+:is(#suite,#saSheet) small,#saStatus{display:block;color:var(--muted);font:400 .8rem/1.45 system-ui}
+.saRow>small{max-width:42%;text-align:right}
+:is(#suite,#saSheet) h3{font:500 1.18rem/1.3 var(--type-display);margin:18px 0 8px}
+:is(#suite,#saSheet) :is(input,textarea,select){width:100%;margin:4px 0 8px}
+:is(#suite,#saSheet) label{display:block;margin:8px 0}
+:is(#suite,#saSheet) input[type=checkbox]{appearance:none;flex:none;width:42px;min-height:24px;height:24px;background:var(--signal-line);margin:0;border-radius:24px;padding:2px;cursor:pointer}
+:is(#suite,#saSheet) input[type=checkbox]:before{content:'';display:block;width:18px;height:18px;background:white;border-radius:50%}
+:is(#suite,#saSheet) input:checked{background:var(--ink)}
+:is(#suite,#saSheet) input:checked:before{background:var(--page);transform:translateX(18px)}
+.saBar,#saTools{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+#saTools{flex-wrap:nowrap}
+:is(#suite,#saSheet) .selected{background:var(--ink);color:var(--page)}
+#suite .saTabs button{flex:1;padding:8px 4px;font-size:.82rem}
+.saTabs{flex-wrap:nowrap}
+#saSheet{position:absolute;inset:0;z-index:30;background:#0009;display:flex;align-items:end}
+#saSheet>section{background:var(--page);padding:16px 18px 28px;width:100%;max-height:86%;overflow:auto;border-radius:18px 18px 0 0;border-top:1px solid var(--line)}
+#saSheet h3:first-child{margin:0;flex:1}
+.saFace{width:42px;height:42px;background:var(--signal-field);border-radius:50%;display:grid;place-items:center;object-fit:cover}
+#home-scroll.saChat #home-section{display:flex;height:100%;flex-direction:column}
+.saChat #suite{display:flex;flex-direction:column;min-height:0;flex:1}
+#saFeed{overflow:auto;flex:1;scrollbar-width:none;padding:8px 0}
+.saEmpty{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:100%;text-align:center}
+#suite .saEmpty h3{font-size:1.45rem;margin:16px 0 24px}
+.saEmpty .saBar{justify-content:center}
+#suite .saEmpty button{border-radius:22px;font-size:.82rem}
+#saCompose{display:flex;align-items:end;border:1px solid var(--signal-line);background:var(--surface);border-radius:24px;padding:3px;margin-top:8px}
+#suite #saText{background:transparent;resize:none;margin:0;max-height:114px;flex:1;padding:10px 3px;border:0;font-size:16px}
+.saMsg{margin:16px 0;white-space:pre-wrap;max-width:94%;user-select:none}
+.saMsg.mine{width:fit-content;margin-left:auto;padding:10px 14px;background:var(--signal-field);border-radius:16px 16px 4px 16px}
+.saMsg img,.saPreview{width:100%;border-radius:12px}
+.saWave{display:flex;height:48px;align-items:center;gap:4px;justify-content:center}
+.saWave i{width:3px;border-radius:4px;background:currentColor}
+@media(prefers-reduced-motion:no-preference){.talk i{animation:saPulse .65s ease-in-out infinite alternate}@keyframes saPulse{to{transform:scaleY(.22)}}}
+html.saLight{--page:#f6f6f6;--surface:#fff;--ink:#151515;--muted:#555;--line:#ccc;--signal-field:#e7e7e7;--signal-line:#888;--accent:#222;--focus:#111;color-scheme:light}
+html.saReduce *{animation:none!important;transition:none!important}

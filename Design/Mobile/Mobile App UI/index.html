@@ -601,7 +601,20 @@
   <link rel="stylesheet" href="assets/workflow-aiva.css" />
   <link rel="stylesheet" href="assets/monochrome.css" />
   <link rel="stylesheet" href="assets/my-home.css" />
-</head>
+<link rel="stylesheet" href="assets/career.css"><style>
+#home-dashboard>.home-header{grid-template-areas:"name";grid-template-columns:1fr;margin-bottom:12px}
+#home-dashboard .robot-viewer{margin:4px 0 12px}
+#home-dashboard .model-stage{aspect-ratio:1.45}
+#home-dashboard .mh-hero{background:var(--surface);gap:4px}
+#home-dashboard .mh-summary{color:var(--muted)}
+#model-fallback{filter:grayscale(1);mix-blend-mode:normal;border-radius:14px}
+#discovery .app-bar{justify-content:flex-start;gap:12px}
+#open-other-menu .home-nav-label{right:0;left:auto;transform:none}
+</style><style>
+#close-home.mh-pair{grid-area:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 12px;min-height:44px;background:var(--surface);border:1px solid var(--line);border-radius:10px;color:var(--ink);font:500 14px var(--type-display);--od-icon-size:18px}
+#close-home.mh-pair:hover{border-color:var(--ink)}
+.mh-section-head{flex-wrap:wrap}
+</style><link rel="stylesheet" href="assets/assistant.css"></head>
 <body>
   <div class="phone-frame" data-phone-shell data-platform="neutral">
     <span class="hardware-button volume" aria-hidden="true"></span>
@@ -653,15 +666,7 @@
           </svg>
 
           <section id="discovery" aria-labelledby="pairing-title">
-            <header class="app-bar od-row">
-              <div class="brand od-row">
-                <span>AIVA</span>
-              </div>
-            </header>
-            <button class="signal-panel robot-panel" id="open-home" type="button" aria-label="Open AIVA home">
-              <img class="od-media robot-image" src="assets/aiva-quadruped.webp" width="800" height="640" alt="The AIVA prototype with four articulated legs" />
-              <svg class="od-icon robot-entry-icon" aria-hidden="true"><use href="#icon-chevron"/></svg>
-            </button>
+            <header class="app-bar od-row"><button id="open-home" class="icon-button" aria-label="Back to My Home"><svg class="od-icon"><use href="#icon-back"/></svg></button><div class="brand">AIVA</div></header>
             <div class="discovery-intro od-stack">
               <h1 class="screen-title" id="pairing-title" tabindex="-1">Pair a device</h1>
               <p class="scan-caption" id="scan-label"></p>
@@ -688,74 +693,51 @@
             <div class="home-scroll od-scroll" id="home-scroll">
               <div id="home-dashboard">
                 <header class="home-header od-row">
-                  <button class="icon-button" id="close-home" type="button" aria-label="Back to pairing" title="Back to pairing">
-                    <svg class="od-icon" aria-hidden="true"><use href="#icon-back"/></svg>
-                  </button>
-                  <h1 class="home-title" id="home-title" tabindex="-1">AIVA</h1>
-                  <div class="home-battery od-row">
+
+                  <h1 class="home-title" id="home-title" tabindex="-1">My Home</h1>
+
+                </header>
+                <div class="od-row" style="justify-content:space-between"><div class="home-battery od-row">
                     <svg class="od-icon" aria-hidden="true"><use href="#icon-battery"/></svg>
                     <span class="sr-only">Robot battery</span>
                     <span class="od-nowrap">100%</span>
-                  </div>
-                </header>
-                <div class="home-status od-row">
+                  </div><div class="home-status od-row">
                   <span class="od-row"><svg class="od-icon" aria-hidden="true"><use href="#icon-check"/></svg>Connected</span>
                 </div>
 
-                <figure class="robot-viewer">
+                </div><figure class="robot-viewer">
                   <div class="model-stage">
-                    <img class="od-media robot-image" id="model-fallback" src="assets/aiva-quadruped.webp" width="800" height="640" alt="The AIVA prototype with four articulated legs" />
-                    <canvas class="robot-canvas" id="robot-canvas" role="img" tabindex="0" aria-label="3D model of the four-legged AIVA robot. Use the arrow keys to rotate." hidden></canvas>
+                    <img class="od-media robot-image" id="model-fallback" src="image-6.png" width="395" height="307" alt="AIVA four-wheel car" />
+                    <canvas class="robot-canvas" id="robot-canvas" role="img" tabindex="0" aria-label="3D model of the four-wheeled AIVA car. Use the arrow keys to rotate." hidden></canvas>
                   </div>
                   <figcaption class="model-hint od-row" id="model-hint" hidden>
                     <svg class="od-icon" aria-hidden="true"><use href="#icon-refresh"/></svg>Rotate
                   </figcaption>
                 </figure>
 
-                <section class="home-devices" aria-labelledby="connected-title">
-                  <h2 class="section-title" id="connected-title">Connected devices</h2>
-                  <ul class="device-list od-stack" id="connected-devices"></ul>
-                </section>
-              </div>
-
-              <section id="home-section" aria-labelledby="home-section-title" hidden>
-                <header class="home-header od-row">
-                  <button class="icon-button" id="close-home-section" type="button" aria-label="Back to AIVA home" title="Back to AIVA home">
-                    <svg class="od-icon" aria-hidden="true"><use href="#icon-back"/></svg>
-                  </button>
-                  <h1 class="home-title od-fill" id="home-section-title" tabindex="-1"></h1>
-                </header>
-                <div class="signal-panel home-placeholder" id="home-placeholder">
-                  <svg class="od-icon" aria-hidden="true"><use id="home-section-icon" href="#icon-other"/></svg>
-                  <p>Coming soon</p>
-                </div>
-
-                <div class="my-home" id="my-home" hidden>
+                <div class="my-home" id="my-home">
                   <section class="mh-hero" aria-labelledby="mh-now-title">
                     <div class="mh-hero-top">
-                      <span class="mh-thumb"><img class="od-media" src="assets/aiva-quadruped.webp" width="800" height="640" alt="The four-legged AIVA robot" /></span>
                       <div class="od-field od-fill">
                         <span class="mh-kicker">AIVA now</span>
                         <h2 class="mh-hero-title" id="mh-now-title">Patrolling the hallway</h2>
-                        <span class="mh-hero-sub">Connected</span>
+
                       </div>
                       <span class="mh-live"><span class="mh-live-dot" aria-hidden="true"></span>Sample</span>
                     </div>
                     <p class="mh-summary">Checking the back door.<br>Returning to the dock in 18 min.</p>
-                    <div class="mh-chips">
-                      <span class="mh-chip"><svg class="od-icon" aria-hidden="true"><use href="#icon-battery"/></svg>100%</span>
-                      <span class="mh-chip"><svg class="od-icon" aria-hidden="true"><use href="#icon-wifi"/></svg>Wi-Fi strong</span>
-                      <span class="mh-chip" data-tone="attention"><svg class="od-icon" aria-hidden="true"><use href="#icon-attention"/></svg>Back door open</span>
-                    </div>
-                  </section>
+                    </section>
 
                   <div class="mh-stats" id="mh-stats" role="group" aria-label="Home summary"></div>
 
                   <section class="mh-section" aria-labelledby="mh-devices-title">
                     <header class="mh-section-head">
                       <h2 class="mh-section-title" id="mh-devices-title">Devices</h2>
-                      <span class="mh-count" id="mh-device-count"></span>
+                      <button class="mh-pair" id="close-home" type="button" aria-label="Pair new device" title="Pair new device">
+                    <svg class="od-icon" aria-hidden="true"><use href="#icon-plus"/></svg>
+                  <span>Pair new device</span></button>
                     </header>
+                    <span class="mh-count" id="mh-device-count" aria-live="polite"></span>
                     <div class="mh-filters" role="group" aria-label="Filter devices">
                       <button class="mh-filter" type="button" data-device-filter="on" aria-pressed="true">On</button>
                       <button class="mh-filter" type="button" data-device-filter="all" aria-pressed="false">All</button>
@@ -774,6 +756,21 @@
                   </section>
 
                   <p class="sr-only" id="mh-status" role="status"></p>
+                </div>
+
+
+              </div>
+
+              <section id="home-section" aria-labelledby="home-section-title" hidden>
+                <header class="home-header od-row">
+                  <button class="icon-button" id="close-home-section" type="button" aria-label="Back to AIVA home" title="Back to AIVA home">
+                    <svg class="od-icon" aria-hidden="true"><use href="#icon-back"/></svg>
+                  </button>
+                  <h1 class="home-title od-fill" id="home-section-title" tabindex="-1"></h1>
+                </header>
+                <div id="career" hidden></div><div id="suite" hidden></div><div class="signal-panel home-placeholder" id="home-placeholder">
+                  <svg class="od-icon" aria-hidden="true"><use id="home-section-icon" href="#icon-other"/></svg>
+                  <p>Coming soon</p>
                 </div>
 
                 <div class="notifications" id="notifications" hidden>
@@ -889,31 +886,20 @@
             </div>
 
             <nav class="home-nav od-grid" aria-label="AIVA sections">
-              <button class="home-nav-button" type="button" aria-label="Chat" aria-pressed="false">
-                <svg class="od-icon" aria-hidden="true"><use href="#icon-chat"/></svg>
-                <span class="home-nav-label" aria-hidden="true">Chat</span>
-              </button>
-              <button class="home-nav-button" type="button" aria-label="Permissions" aria-pressed="false">
-                <svg class="od-icon" aria-hidden="true"><use href="#icon-permissions"/></svg>
-                <span class="home-nav-label" aria-hidden="true">Permissions</span>
-              </button>
-              <div class="other-nav-slot" id="other-nav-slot">
-                <button class="home-nav-button" id="open-other-menu" type="button" aria-label="Other" aria-pressed="false" aria-expanded="false" aria-controls="other-options">
+              <button class="home-nav-button" aria-label="My Home" aria-pressed="true"><svg class="od-icon" aria-hidden="true"><use href="#icon-my-home"/></svg><span class="home-nav-label" aria-hidden="true">My Home</span></button>
+<button class="home-nav-button" aria-label="Chat" aria-pressed="false"><svg class="od-icon" aria-hidden="true"><use href="#icon-chat"/></svg><span class="home-nav-label" aria-hidden="true">Chat</span></button>
+<button class="home-nav-button" aria-label="Notifications" aria-pressed="false"><svg class="od-icon" aria-hidden="true"><use href="#icon-notifications"/></svg><span class="home-nav-label" aria-hidden="true">Notifications</span></button>
+<div class="other-nav-slot" id="other-nav-slot">
+                <button class="home-nav-button" id="open-other-menu" type="button" aria-label="Others" aria-pressed="false" aria-expanded="false" aria-controls="other-options">
                   <svg class="od-icon" aria-hidden="true"><use href="#icon-other"/></svg>
-                  <span class="home-nav-label" aria-hidden="true">Other</span>
+                  <span class="home-nav-label" aria-hidden="true">Others</span>
                 </button>
                 <ul class="other-menu" id="other-options" aria-label="Other options" hidden>
                   <li><button class="other-option od-row" type="button" data-section-icon="#icon-workflow" data-section-panel="workflow"><svg class="od-icon" aria-hidden="true"><use href="#icon-workflow"/></svg><span class="od-fill">My Workflow</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
-                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-my-home" data-section-panel="my-home"><svg class="od-icon" aria-hidden="true"><use href="#icon-my-home"/></svg><span class="od-fill">My Home</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
-                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-career"><svg class="od-icon" aria-hidden="true"><use href="#icon-career"/></svg><span class="od-fill">Career Guide</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
-                  <li><button class="other-option od-row" type="button" data-section-icon="#icon-notifications" data-section-panel="notifications"><svg class="od-icon" aria-hidden="true"><use href="#icon-notifications"/></svg><span class="od-fill">Notifications</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
-                </ul>
+                  <li><button class="other-option od-row" type="button" data-section-panel="career" data-section-icon="#icon-career"><svg class="od-icon" aria-hidden="true"><use href="#icon-career"/></svg><span class="od-fill">Career Guide</span><svg class="od-icon" aria-hidden="true"><use href="#icon-chevron"/></svg></button></li>
+                  <li><button class="other-option od-row" data-section-icon="#icon-permissions"><svg class="od-icon"><use href="#icon-permissions"/></svg><span class="od-fill">Permissions</span><svg class="od-icon"><use href="#icon-chevron"/></svg></button></li><li><button class="other-option od-row" data-section-icon="#icon-settings"><svg class="od-icon"><use href="#icon-settings"/></svg><span class="od-fill">Settings</span><svg class="od-icon"><use href="#icon-chevron"/></svg></button></li></ul>
               </div>
-              <button class="home-nav-button" type="button" aria-label="Settings" aria-pressed="false">
-                <svg class="od-icon" aria-hidden="true"><use href="#icon-settings"/></svg>
-                <span class="home-nav-label" aria-hidden="true">Settings</span>
-              </button>
-            </nav>
+              </nav>
           </section>
 
           <section id="details" aria-labelledby="device-title" hidden>
@@ -1079,7 +1065,7 @@
     const otherMenu = document.getElementById('other-options');
     const otherOptions = Array.from(otherMenu.querySelectorAll('button'));
     const homeDeviceTemplate = document.getElementById('home-device-template');
-    const connectedList = document.getElementById('connected-devices');
+
     const modelCanvas = document.querySelector('canvas#robot-canvas');
     const modelFallback = document.getElementById('model-fallback');
     const modelHint = document.getElementById('model-hint');
@@ -1117,12 +1103,6 @@
       pairedList.replaceChildren(...paired.map(createRow));
       emptyState.hidden = available.length > 0;
       pairedSection.hidden = paired.length === 0;
-      connectedList.replaceChildren(...[...initialConnectedDevices, ...paired].map((device) => {
-        const row = homeDeviceTemplate.content.firstElementChild.cloneNode(true);
-        row.querySelector('[data-home-kind]').setAttribute('href', `#icon-${device.kind}`);
-        row.querySelector('[data-home-name]').textContent = device.name;
-        return row;
-      }));
     }
 
     function showModelPhoto() {
@@ -1188,8 +1168,8 @@
       homeDashboard.hidden = true;
       homeSection.hidden = false;
       const showWorkflow = panel === 'workflow';
-      homePlaceholder.hidden = ['workflow','my-home','notifications'].includes(panel);
-      for (const id of ['my-home','notifications']) {
+      homePlaceholder.hidden = true; window.showSuite?.(title);
+      for (const id of ['notifications','career']) {
         document.getElementById(id).hidden = panel !== id;
         if (panel === id) document.dispatchEvent(new Event('aiva:' + id + '-open'));
       }
@@ -1202,8 +1182,9 @@
     closeHomeSection.addEventListener('click', () => {
       const activeButton = homeNavButtons.find((button) => button.getAttribute('aria-pressed') === 'true');
       activeButton?.setAttribute('aria-pressed', 'false');
-      homeSection.hidden = true;
+      window.showSuite?.(""); homeSection.hidden = true;
       homeDashboard.hidden = false;
+      homeNavButtons[0].setAttribute('aria-pressed','true');
       homeScroll.scrollTop = dashboardScrollTop;
       if (activeOtherOption) {
         const previousOption = activeOtherOption;
@@ -1286,7 +1267,13 @@
           return;
         }
         activeOtherOption = null;
-        showHomeSection(button.getAttribute('aria-label'), button.querySelector('use').getAttribute('href'), button);
+        closeOtherMenu();
+        if(button === homeNavButtons[0]){
+          if (!homeSection.hidden) { window.showSuite?.(""); document.getElementById("career").hidden=true; closeHomeSection.click(); }
+          else homeScroll.scrollTop=0;
+          return;
+        }
+        showHomeSection(button.getAttribute('aria-label'), button.querySelector('use').getAttribute('href'), button, button===homeNavButtons[2]?'notifications':'');
       });
     }
 
@@ -1372,6 +1359,7 @@
     });
 
     renderLists();
+    openHomeButton.click();
   </script>
-</body>
+<script src="assets/vendor/pdf.js"></script><script src="assets/career.js"></script><script src="assets/assistant.js"></script></body>
 </html>

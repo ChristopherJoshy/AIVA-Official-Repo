@@ -7,6 +7,10 @@
       "AIVA_phase_I_report_corrected.pdf",
       "assets/aiva-model.js",
       "assets/aiva-quadruped.webp",
+      "assets/assistant.css",
+      "assets/assistant.js",
+      "assets/career.css",
+      "assets/career.js",
       "assets/credits.json",
       "assets/fonts/PixelifySans-OFL.txt",
       "assets/fonts/PixelifySans.ttf",
@@ -26,6 +30,7 @@
       "image-3.png",
       "image-4.png",
       "image-5.png",
+      "image-6.png",
       "image.png",
       "index.html"
     ],
@@ -33,6 +38,8 @@
       "index.html"
     ],
     "css": [
+      "assets/assistant.css",
+      "assets/career.css",
       "assets/monochrome.css",
       "assets/my-home.css",
       "assets/workflow-aiva.css",
@@ -40,6 +47,8 @@
     ],
     "scriptsAndComponents": [
       "assets/aiva-model.js",
+      "assets/assistant.js",
+      "assets/career.js",
       "assets/monochrome-controls.js",
       "assets/my-home.js",
       "assets/workflow-aiva.js",
@@ -59,6 +68,7 @@
       "image-3.png",
       "image-4.png",
       "image-5.png",
+      "image-6.png",
       "image.png"
     ]
   },
@@ -100,6 +110,8 @@
   },
   "tokens": {
     "source": [
+      "assets/assistant.css",
+      "assets/career.css",
       "assets/monochrome.css",
       "assets/my-home.css",
       "assets/workflow-aiva.css",
@@ -123,6 +135,8 @@
   "interactions": {
     "source": [
       "assets/aiva-model.js",
+      "assets/assistant.js",
+      "assets/career.js",
       "assets/monochrome-controls.js",
       "assets/my-home.js",
       "assets/workflow-aiva.js",

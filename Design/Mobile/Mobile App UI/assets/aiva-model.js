@@ -14,14 +14,6 @@
 
   function buildMesh() {
     const vertices = [];
-    const graphite = [.15, .19, .22, 1];
-    const dark = [.08, .11, .14, 1];
-    const steel = [.39, .46, .49, 1];
-    const silver = [.68, .75, .75, 1];
-    const circuit = [.055, .38, .41, 1];
-    const teal = [.16, .82, .74, 1];
-    const lens = [.06, .31, .38, 1];
-
     function vertex(point, normal, paint) {
       vertices.push(...point, ...normal, ...paint);
     }
@@ -100,53 +92,61 @@
       });
     }
 
-    const shadow = [.13, .28, .24, .22];
-    const shadowEdge = [.13, .28, .24, 0];
-    for (let i = 0; i < 48; i += 1) {
-      const a = i * Math.PI / 24;
-      const b = (i + 1) * Math.PI / 24;
-      vertex([0, 0, 0], [0, 1, 0], shadow);
-      vertex([1.72 * Math.cos(a), 0, 1.56 * Math.sin(a)], [0, 1, 0], shadowEdge);
-      vertex([1.72 * Math.cos(b), 0, 1.56 * Math.sin(b)], [0, 1, 0], shadowEdge);
-    }
-
-    plate(0, .98, 0, 1.05, .19, 1.51, .15, dark);
-    plate(0, 1.10, 0, 1.03, .065, 1.48, .09, circuit);
-    plate(0, 1.24, -.035, 1.20, .14, 1.67, .18, graphite);
-    plate(0, 1.319, -.10, .62, .025, .96, .10, dark);
-    plate(0, 1.337, -.13, .23, .018, .33, .04, graphite);
-
-    for (const side of [-1, 1]) {
-      bar([side * .511, 1.11, -.49], [side * .511, 1.11, .48], .044, .032, teal);
-      for (const end of [-1, 1]) {
-        const hip = [side * .63, 1.09, end * .63];
-        const knee = [side * 1.16, .70, end * .97];
-        const foot = [side * 1.45, .12, end * 1.17];
-        const brace = [side * .93, .98, end * .97];
-
-        plate(hip[0], hip[1], hip[2], .29, .24, .30, .03, graphite);
-        bar(hip, knee, .23, .19, dark);
-        bar(add(hip, [0, .10, 0]), brace, .11, .12, steel);
-        bar(brace, add(knee, [0, -.09, 0]), .10, .11, graphite);
-        bar(knee, foot, .17, .18, graphite);
-        bar(add(knee, [0, .015, end * .12]), add(foot, [0, .10, end * .055]), .075, .064, steel);
-        plate(foot[0], .10, foot[2], .24, .16, .23, .065, dark);
-        cylinder(add(knee, [0, 0, end * .11]), add(knee, [0, 0, end * .16]), .102, steel);
-        cylinder(add(knee, [0, 0, end * .161]), add(knee, [0, 0, end * .18]), .041, silver);
-
-        const screw = [side * .41, 1.307, end * .60 - .035];
-        cylinder(screw, add(screw, [0, .034, 0]), .034, silver);
+    const gray = v => [v,v,v,1];
+    const rubber=gray(.13), black=gray(.07), metal=gray(.79), white=gray(1), board=gray(.23);
+    plate(0,.47,0,1.03,.22,1.93,.08,board);
+    plate(0,.61,0,1.14,.06,2.12,.09,metal);
+    plate(0,.33,0,.94,.07,1.82,.04,metal);
+    plate(0,.76,-.32,.85,.24,1.07,.04,black);
+    for(const side of [-1,1]){
+      for(const z of [-.68,.68]){
+        const axle=(a,b,r,c)=>cylinder([side*a,.44,z],[side*b,.44,z],r,c);
+        axle(.36,.69,.145,metal);
+        axle(.59,.91,.418,rubber);
+        axle(.91,.923,.343,white);
+        axle(.923,.927,.30,board);
+        axle(.927,.963,.109,white);
+        axle(.963,.978,.045,black);
+        for(let k=0;k<12;k++){
+          const a=k*Math.PI/6;
+          bar([side*.94,.44,z],[side*.94,.44+.318*Math.sin(a),z+.318*Math.cos(a)],.041,.042,white);
+        }
+        for(let k=0;k<28;k++)for(let j=0;j<3;j++){
+          const a=(k+(j===1?.38:0))*Math.PI/14;
+          const y=.44+.42*Math.cos(a),f=z+.42*Math.sin(a);
+          const x=side*(.635+j*.115);
+          bar([x-.05,y,f],[x+.05,y,f],.062,.062,gray(.215));
+        }
       }
+      for(const z of [-.97,-.12]){
+        cylinder([side*.38,.63,z],[side*.38,1.13,z],.029,metal);
+        cylinder([side*.38,1.13,z],[side*.38,1.17,z],.048,white);
+      }
+      for(const [a,b,r,c] of [[1.06,1.22,.138,white],[1.22,1.23,.114,board],[1.23,1.24,.092,rubber]]){
+        cylinder([side*.202,.447,a],[side*.202,.447,b],r,c);
+      }
+      plate(side*.26,1.148,.73,.045,.48,.42,.025,metal);
+      cylinder([side*.246,1.13,.73],[side*.31,1.13,.73],.071,board);
+      for(let j=0;j<5;j++)plate(side*.318,.228,1.02+j*.055,.08,.036,.035,.006,black);
     }
-
-    plate(0, 1.04, .77, .62, .26, .30, .08, graphite);
-    cylinder([0, 1.045, .89], [0, 1.045, .95], .133, silver);
-    cylinder([0, 1.045, .951], [0, 1.045, .974], .101, dark);
-    cylinder([0, 1.045, .975], [0, 1.045, .983], .060, lens);
-    for (const side of [-1, 1]) {
-      cylinder([side * .224, 1.045, .906], [side * .224, 1.045, .917], .036, teal);
+    plate(0,.445,1.035,.89,.353,.075,.032,metal);
+    plate(0,.252,1.106,.805,.035,.36,.025,white);
+    plate(0,1.105,-.54,.96,.052,1.05,.048,board);
+    for(let k=0;k<4;k++)plate(-.32+.21*k,1.186,-.72,.157,.102,.3,.018,metal);
+    for(let k=0;k<16;k++)plate(-.37+.049*k,1.18,-.22,.025,.1,.063,.004,white);
+    plate(0,1.164,-.456,.32,.063,.21,.01,black);
+    cylinder([0,.64,.71],[0,.88,.71],.202,board);
+    plate(0,.898,.71,.58,.06,.47,.04,metal);
+    plate(0,1.16,.919,.56,.476,.061,.024,white);
+    plate(0,1.16,.96,.211,.288,.034,.009,board);
+    cylinder([0,1.136,.972],[0,1.136,1.062],.095,black);
+    cylinder([0,1.136,1.062],[0,1.136,1.07],.066,gray(.32));
+    cylinder([.018,1.163,1.07],[.018,1.163,1.074],.016,white);
+    for(let x of [-.17,.17])for(let y of [1.04,1.3])cylinder([x,y,.94],[x,y,.97],.025,black);
+    for(let i=0;i<24;i++){
+      const pt=t=>[.32+.15*Math.sin(Math.PI*t),.72+.48*t+.36*Math.sin(Math.PI*t),.51-t];
+      cylinder(pt(i/24),pt((i+1)/24),.054,i%4?metal:rubber);
     }
-
     return new Float32Array(vertices);
   }
 
@@ -223,8 +223,8 @@
     gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     gl.clearColor(0, 0, 0, 0);
 
-    let yaw = .63;
-    let pitch = .43;
+    let yaw = .76;
+    let pitch = .30;
     let drag = null;
 
     function draw() {
@@ -237,7 +237,7 @@
       if (canvas.width !== pixelsWide) canvas.width = pixelsWide;
       if (canvas.height !== pixelsHigh) canvas.height = pixelsHigh;
       const aspect = width / height;
-      const halfWidth = Math.max(1.88, 1.12 * aspect);
+      const halfWidth = Math.max(1.66, (.99 + Math.max(0,pitch-.42)*.85) * aspect);
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
       gl.uniform2f(yawUniform, Math.cos(yaw), Math.sin(yaw));

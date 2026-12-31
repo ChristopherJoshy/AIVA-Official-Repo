@@ -379,8 +379,8 @@
     if (!stats) return;
     stats.innerHTML = `
       <div class="mh-stat"><span class="mh-stat-value">${onCount}</span><span class="mh-stat-label">Devices on</span></div>
-      <div class="mh-stat"><span class="mh-stat-value">${careCount}</span><span class="mh-stat-label">Need care</span></div>
-      <div class="mh-stat"><span class="mh-stat-value">${homeCount}</span><span class="mh-stat-label">At home</span></div>`;
+      <div class="mh-stat"><span class="mh-stat-value">${careCount}</span><span class="mh-stat-label">Devices need care</span></div>
+      <div class="mh-stat"><span class="mh-stat-value">${homeCount}</span><span class="mh-stat-label">Family at home</span></div>`;
   }
 
   function restoreFocus(root, key) {
@@ -397,7 +397,7 @@
     if (deviceEmpty) deviceEmpty.hidden = visible.length > 0;
     if (deviceCount) {
       const onCount = allDevices().filter((device) => device.on).length;
-      deviceCount.textContent = `${onCount} on · ${allDevices().length} total`;
+      deviceCount.textContent = `${onCount} of ${allDevices().length} devices powered on`;
     }
     renderDeviceStats();
     restoreFocus(deviceList, focusKey);
@@ -690,6 +690,7 @@
     renderNotifications();
   });
 
+  window.householdDevices={all:allDevices,refresh:renderDevices,remove(d){let list=devices.includes(d)?devices:extraDevices;list.splice(list.indexOf(d),1);renderDevices()}};
   updateDeviceFilterState();
   updateNotificationFilterState();
   renderDevices();
